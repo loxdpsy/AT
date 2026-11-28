@@ -333,27 +333,22 @@ jobs:
             # below it is the function.
             map=$(find build/engine -name 'atlas-engine*.map' | head -n 1 || true)
             if [ -n "$map" ]; then
-              # The first lines of the map go to a notice, so its format is known even when the lookup below cannot run.
-              head -n 14 "$map" | tr -d '\r' | sed 's/%/%25/g' | tr '\n' '|' | cut -c1-900 > "$RUNNER_TEMP/map-head.txt" || true
-              echo "::notice title=engine map head::$(cat "$RUNNER_TEMP/map-head.txt")"
-              pref=$(grep -i -m1 'preferred load address' "$map" | grep -oE '[0-9a-fA-F]{8,16}' | tail -n 1 || true)
-              if [[ "$pref" =~ ^[0-9a-fA-F]{8,16}$ ]]; then
-                grep -E '^ [0-9a-f]{4}:[0-9a-f]{8} ' "$map" | awk '{print $3, $2}' | sort > "$RUNNER_TEMP/publics.txt" || true
-                names=""
-                for off in $(grep -o 'atlas_engine+0x[0-9a-f]*' "$RUNNER_TEMP/cdb.log" | sed 's/.*+//' | head -n 12); do
-                  target=$(( 0x$pref + off )); best="(no symbol)"
-                  while read -r va name; do
-                    [[ "$va" =~ ^[0-9a-fA-F]{8,16}$ ]] || continue
-                    a=$(( 0x$va ))
-                    if [ "$a" -le "$target" ]; then best="$name +$(( target - a ))"; else break; fi
-                  done < "$RUNNER_TEMP/publics.txt"
-                  names="$names$off: ${best:0:150}%0A"
-                done
-                echo "$names" | sed 's/%0A/\n/g'
-                echo "::notice title=engine crash functions::${names:-none}"
-              else
-                echo "::notice title=engine crash functions::map has no preferred load address (see the map head)"
-              fi
+              # Public symbols are listed as "seg:offset name address". The frame offsets are RVAs, so the text segment
+              # offset is the RVA minus 0x1000. For each frame, print the last public at or below that offset.
+              grep -E '^ 0001:[0-9a-fA-F]{8} ' "$map" | tr -d '\r' > "$RUNNER_TEMP/publics-text.txt" || true
+              echo "publics in .text: $(wc -l < "$RUNNER_TEMP/publics-text.txt" 2>/dev/null || echo 0)"
+              head -n 3 "$RUNNER_TEMP/publics-text.txt" 2>/dev/null | cut -c1-160 || true
+              names=""
+              for off in $(grep -o 'atlas_engine+0x[0-9a-f]*' "$RUNNER_TEMP/cdb.log" | sed 's/.*+//' | head -n 8); do
+                target=$(( 0x$off - 0x1000 )); best="(none)"
+                while read -r seg name rest; do
+                  so=${seg#0001:}
+                  [[ "$so" =~ ^[0-9a-fA-F]{8}$ ]] || continue
+                  if (( 0x$so <= target )); then best="$name +$(( target - 0x$so ))"; else break; fi
+                done < "$RUNNER_TEMP/publics-text.txt"
+                names="$names 0x$off = ${best:0:120};"
+              done
+              echo "::notice title=engine crash functions::${names:-none}"
             else
               echo "::notice title=engine crash functions::no map file"
             fi
