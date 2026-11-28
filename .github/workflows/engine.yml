@@ -298,6 +298,8 @@ jobs:
         env:
           ATLAS_FP32_MODEL_URL: ${{ matrix.fp32_url || '' }}
         run: |
+          # A diagnostic: it never fails the job, so the smoke test below still runs. (-e is off for this step.)
+          set +e
           exe="${{ steps.find.outputs.path }}"
           mkdir -p "$RUNNER_TEMP/empty-pack"
           probe() {
