@@ -162,6 +162,12 @@ jobs:
             sed -i 's|^    if (!posix_memalign(&ptr, align, size))$|#ifdef _WIN32\n    ptr = _aligned_malloc(size, align);\n    if (ptr) return ptr;\n#else\n    if (!posix_memalign(\&ptr, align, size))\n#endif|' "$sse2neon"
             sed -i 's|^    free(addr);$|#ifdef _WIN32\n    _aligned_free(addr);\n#else\n    free(addr);\n#endif|' "$sse2neon"
             grep -q '_aligned_malloc(size, align)' "$sse2neon" && grep -q '_aligned_free(addr)' "$sse2neon" && grep -q 'include <malloc.h>' "$sse2neon" || { echo '::error::the sse2neon Windows allocation was not patched'; exit 1; }
+            # ruy (the float32 products on ARM) reads cpuinfo, which has no Windows ARM64 implementation: with cpuinfo off, its
+            # library code is not built, and the link fails on cpuinfo_isa. ruy has its own fallback without cpuinfo (no
+            # optional CPU features, so its baseline ARM64 kernels). That fallback is used here, for Windows ARM64 only.
+            ruy_cmake="$src/inference/marian-fork/src/3rd_party/ruy/ruy/CMakeLists.txt"
+            sed -i 's#set(ruy_5_DRUY_HAVE_CPUINFO "-DRUY_HAVE_CPUINFO")#set(ruy_5_DRUY_HAVE_CPUINFO "")#' "$ruy_cmake"
+            if grep -q -- '-DRUY_HAVE_CPUINFO' "$ruy_cmake"; then echo '::error::ruy still defines RUY_HAVE_CPUINFO'; exit 1; fi
           fi
 
       - name: Set up Node
