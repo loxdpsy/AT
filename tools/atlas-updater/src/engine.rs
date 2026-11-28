@@ -71,7 +71,10 @@ pub fn base64_decode(input: &str) -> Option<Vec<u8>> {
 
 /// The name of the engine program for this computer in a GitHub release. None when there is no engine for it.
 pub fn engine_asset_name() -> Option<&'static str> {
-    if cfg!(windows) {
+    if cfg!(all(windows, target_arch = "aarch64")) {
+        // A native Windows ARM64 program (built with clang-cl in engine.yml), not the x64 one run under emulation.
+        Some("atlas-engine-windows-arm64.exe")
+    } else if cfg!(windows) {
         Some("atlas-engine-windows.exe")
     } else if cfg!(target_os = "macos") {
         Some("atlas-engine-macos")
@@ -84,7 +87,9 @@ pub fn engine_asset_name() -> Option<&'static str> {
 
 /// The engine library for this computer in a GitHub release (see enginelib.rs). None when there is no library for it.
 pub fn library_asset_name() -> Option<&'static str> {
-    if cfg!(windows) {
+    if cfg!(all(windows, target_arch = "aarch64")) {
+        Some("atlas-engine-lib-windows-arm64.dll")
+    } else if cfg!(windows) {
         Some("atlas-engine-lib-windows.dll")
     } else if cfg!(target_os = "macos") {
         Some("atlas-engine-lib-macos.dylib")

@@ -56,6 +56,16 @@ jobs:
             library: atlas_engine.dll
             library_asset: atlas-engine-lib-windows.dll
             checker: atlas-engine-check.exe
+          # Windows ARM64 (free on public repositories): a native program, not the x64 one run under emulation. It builds
+          # with clang-cl, because ruy's ARM64 kernels use GCC-style inline assembly, which MSVC does not accept. It reads
+          # the same float32 model as the Linux ARM64 build below.
+          - os: windows-11-arm
+            binary: atlas-engine.exe
+            asset: atlas-engine-windows-arm64.exe
+            library: atlas_engine.dll
+            library_asset: atlas-engine-lib-windows-arm64.dll
+            checker: atlas-engine-check.exe
+            fp32_url: "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/student/final.model.npz.best-chrf.npz"
           # ARM64 (free on public repositories). No intgemm here, so the test reads a float32 model: the .npz of Mozilla's
           # training run for English to French (the same run as the int8 pack's model).
           - os: ubuntu-24.04-arm
@@ -126,12 +136,26 @@ jobs:
 
       # Windows only: PCRE2 for ssplit comes from vcpkg, built as a static library with the static C runtime (/MT), the
       # same runtime marian and bergamot use. CMAKE_PREFIX_PATH points CMake at it. See tools/atlas-engine/CMakeLists.txt.
+      # The triplet follows the runner's architecture (x64 or arm64).
       - name: Install PCRE2 (Windows)
         if: runner.os == 'Windows'
         run: |
           root=$(cygpath -u "$VCPKG_INSTALLATION_ROOT")
-          "$root/vcpkg.exe" install pcre2:x64-windows-static
-          echo "CMAKE_PREFIX_PATH=$(cygpath -m "$root/installed/x64-windows-static")" >> "$GITHUB_ENV"
+          triplet=x64-windows-static
+          if [ "$RUNNER_ARCH" = "ARM64" ]; then triplet=arm64-windows-static; fi
+          "$root/vcpkg.exe" install "pcre2:$triplet"
+          echo "CMAKE_PREFIX_PATH=$(cygpath -m "$root/installed/$triplet")" >> "$GITHUB_ENV"
+
+      # Windows ARM64: the LLVM tools (clang-cl) come from Chocolatey, as ring needed them in the helper's build. The
+      # runner has no clang-cl of its own, so the step checks it is there.
+      - name: LLVM for clang-cl (Windows arm64 only)
+        if: runner.os == 'Windows' && runner.arch == 'ARM64'
+        shell: pwsh
+        run: |
+          choco install llvm --no-progress -y | Out-Null
+          $bin = "C:\Program Files\LLVM\bin"
+          if (-not (Test-Path "$bin\clang-cl.exe")) { throw "clang-cl was not installed" }
+          Add-Content -Path $env:GITHUB_PATH -Value $bin
 
       # ARM64 Linux builds with clang 18 (preinstalled on the runner image). Marian's NEON code is checked with clang here;
       # GCC was not retried after the ARM definitions were fixed (see tools/atlas-engine/CMakeLists.txt).
@@ -141,6 +165,11 @@ jobs:
           compilers=()
           if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Linux" ]; then
             compilers=(-DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18)
+          fi
+          # Windows ARM64: Ninja with clang-cl (MSVC's compiler cannot take ruy's inline assembly).
+          if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Windows" ]; then
+            ninja --version
+            compilers=(-G Ninja -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl)
           fi
           cmake -S tools/atlas-engine -B build/engine -DCMAKE_BUILD_TYPE=Release "${compilers[@]}"
 
