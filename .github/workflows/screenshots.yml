@@ -37,7 +37,7 @@ jobs:
       - name: Install the virtual display and the screenshot tool
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb imagemagick curl libgl1 libgl1-mesa-dri libegl1 libxkbcommon0 libxkbcommon-x11-0 libxcursor1 libxrandr2 libxi6 libxinerama1
+          sudo apt-get install -y xvfb xdotool imagemagick curl libgl1 libgl1-mesa-dri libegl1 libxkbcommon0 libxkbcommon-x11-0 libxcursor1 libxrandr2 libxi6 libxinerama1
 
       - name: Build the helper
         working-directory: tools/atlas-updater
@@ -111,6 +111,10 @@ jobs:
           printf 'welcomed=true\n' > "$XDG_DATA_HOME/AtlasTranslation/settings.txt"
           start_helper offline
           shoot 03-offline-translation
+          # Scrolls down to the language pack list (its filter, search, sort and cards).
+          xdotool mousemove 480 400 click --repeat 25 5
+          sleep 2
+          shoot 03b-offline-packs
           stop_helper
 
           start_helper connections
