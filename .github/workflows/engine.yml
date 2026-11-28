@@ -129,11 +129,12 @@ jobs:
             sed -i '/#include <stdio.h>/a #include <fenv.h>' "$src/inference/marian-fork/src/3rd_party/simd_utils/simd_utils.h"
           fi
           # Windows ARM64 (clang-cl). Marian's CMake takes the MSVC branch for clang-cl and passes /flax-vector-conversions,
-          # which clang-cl reads as a file name. The GCC form is the one the clang build on Linux uses, and clang-cl takes it.
+          # which clang-cl reads as a file name. clang-cl rejects the GCC form (-Werror makes that fatal). /clang: passes the
+          # clang option through, the same setting (all) that the clang build on Linux gets from the GCC form.
           if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Windows" ]; then
             marian_cmake="$src/inference/marian-fork/CMakeLists.txt"
-            sed -i 's#add_compile_options(/flax-vector-conversions)#add_compile_options(-flax-vector-conversions)#' "$marian_cmake"
-            grep -q 'add_compile_options(-flax-vector-conversions)' "$marian_cmake" || { echo '::error::the marian CMake flag was not patched'; exit 1; }
+            sed -i 's#add_compile_options(/flax-vector-conversions)#add_compile_options(/clang:-flax-vector-conversions=all)#' "$marian_cmake"
+            grep -q 'add_compile_options(/clang:-flax-vector-conversions=all)' "$marian_cmake" || { echo '::error::the marian CMake flag was not patched'; exit 1; }
             # Marian and bergamot add /LTCG:incremental to the static library linker flags under MSVC. clang-cl's archiver
             # (llvm-lib) does not accept it and reads it as a file, so the static library line loses that flag. The EXE
             # link flags keep it (link.exe accepts it).
