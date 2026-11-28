@@ -315,6 +315,9 @@ jobs:
 
           # The pack, kept in a folder (the smoke test's download; its own failure later is expected here).
           ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack" node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/pack-download.log" 2>&1 || true
+          # The same engine on the int8 pack (no fp32 override). If it reaches ready, the crash is in the fp32 (.npz) path.
+          ATLAS_FP32_MODEL_URL= ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack-int8" node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/int8-smoke.log" 2>&1 || true
+          echo "::notice title=engine int8 pack::$(tail -n 5 "$RUNNER_TEMP/int8-smoke.log" | tr -d '\r' | sed 's/%/%25/g' | tr '\n' ' ' | cut -c1-900)"
           ls -la "$RUNNER_TEMP/pack" 2>/dev/null || echo "no pack folder"
           cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | grep -i arm64 | head -n 1 || true)
           if [ -z "$cdb" ]; then cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | head -n 1 || true); fi
@@ -322,10 +325,15 @@ jobs:
           echo "::notice title=engine probe debugger::${cdb:-not found}"
           if [ -n "$cdb" ] && [ -f "$RUNNER_TEMP/pack/model.enfr.npz" ]; then
             # -g: the start is not a breakpoint. The first exception stops the program, and kv prints the stack.
-            "$cdb" -g -y "$(cygpath -w "$(dirname "$exe")" 2>/dev/null || dirname "$exe")" -c "kv 40; q" "$exe" "$RUNNER_TEMP/pack" > "$RUNNER_TEMP/cdb.log" 2>&1 < /dev/null || true
+            "$cdb" -g -y "$(cygpath -w "$(dirname "$exe")" 2>/dev/null || dirname "$exe")" -c "kv 40; r; u @\$ip-0x40 L16; !analyze -v; q" "$exe" "$RUNNER_TEMP/pack" > "$RUNNER_TEMP/cdb.log" 2>&1 < /dev/null || true
             stack=$(grep -E '!|Access violation|ExceptionAddress|exception|^[ 0-9a-f`]+ ' "$RUNNER_TEMP/cdb.log" | head -n 30 | cut -c1-170 | sed 's/%/%25/g; s/\r//g' | awk 'BEGIN{ORS="%0A"}{print}') || true
             echo "$stack" | sed 's/%0A/\n/g' | head -n 40
             echo "::notice title=engine crash stack (cdb)::${stack:-no stack lines found}"
+            detail=$(grep -v -E 'ModLoad|Loaded|SYMSRV|symbol|^\s*$' "$RUNNER_TEMP/cdb.log" | tr -d '\r' | tail -n 60 | cut -c1-200 || true)
+            for i in 0 1 2 3; do
+              chunk=$(echo "$detail" | sed -n "$((i*15+1)),$((i*15+15))p" | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
+              echo "::notice title=engine crash detail $((i+1))::${chunk:-none}"
+            done
             # Names for the addresses: the map file (linker /MAP) lists each public symbol with its address. The frame
             # offsets are from the image base, so each one is added to the preferred load address, and the last symbol at or
             # below it is the function.
