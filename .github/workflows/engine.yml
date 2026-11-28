@@ -154,6 +154,14 @@ jobs:
             trainer="$src/inference/marian-fork/src/3rd_party/sentencepiece/src/trainer_interface.cc"
             sed -i 's#static_cast<unicode_script::ScriptType>(-1);#static_cast<unicode_script::ScriptType>(255);#' "$trainer"
             grep -q 'static_cast<unicode_script::ScriptType>(255);' "$trainer" || { echo '::error::the sentencepiece sentinel was not patched'; exit 1; }
+            # simd_utils' sse2neon.h (the ARM NEON shim for the SSE intrinsics) allocates with posix_memalign and frees with free,
+            # and neither exists on Windows. Windows uses _aligned_malloc and _aligned_free, which marian's own aligned.h and
+            # ruy's allocator already use. Only the sse2neon functions change; the Linux build is not affected.
+            sse2neon="$src/inference/marian-fork/src/3rd_party/simd_utils/sse2neon.h"
+            sed -i 's|^#include <stdlib.h>$|#include <stdlib.h>\n#ifdef _WIN32\n#include <malloc.h>\n#endif|' "$sse2neon"
+            sed -i 's|^    if (!posix_memalign(&ptr, align, size))$|#ifdef _WIN32\n    ptr = _aligned_malloc(size, align);\n    if (ptr) return ptr;\n#else\n    if (!posix_memalign(\&ptr, align, size))\n#endif|' "$sse2neon"
+            sed -i 's|^    free(addr);$|#ifdef _WIN32\n    _aligned_free(addr);\n#else\n    free(addr);\n#endif|' "$sse2neon"
+            grep -q '_aligned_malloc(size, align)' "$sse2neon" && grep -q '_aligned_free(addr)' "$sse2neon" && grep -q 'include <malloc.h>' "$sse2neon" || { echo '::error::the sse2neon Windows allocation was not patched'; exit 1; }
           fi
 
       - name: Set up Node
