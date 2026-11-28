@@ -333,19 +333,27 @@ jobs:
             # below it is the function.
             map=$(find build/engine -name 'atlas-engine*.map' | head -n 1 || true)
             if [ -n "$map" ]; then
-              pref=$(grep -m1 'Preferred load address is' "$map" | awk '{print $NF}')
-              grep -E '^ [0-9a-f]{4}:[0-9a-f]{8} ' "$map" | awk '{print $3, $2}' | sort > "$RUNNER_TEMP/publics.txt"
-              names=""
-              for off in $(grep -o 'atlas_engine+0x[0-9a-f]*' "$RUNNER_TEMP/cdb.log" | sed 's/.*+//' | head -n 12); do
-                target=$(( 0x$pref + off )); best="(no symbol)"
-                while read -r va name; do
-                  a=$(( 0x$va ))
-                  if [ "$a" -le "$target" ]; then best="$name +$(( target - a ))"; else break; fi
-                done < "$RUNNER_TEMP/publics.txt"
-                names="$names$off: ${best:0:150}%0A"
-              done
-              echo "$names" | sed 's/%0A/\n/g'
-              echo "::notice title=engine crash functions::${names:-none}"
+              # The first lines of the map go to a notice, so its format is known even when the lookup below cannot run.
+              head -n 14 "$map" | tr -d '\r' | sed 's/%/%25/g' | tr '\n' '|' | cut -c1-900 > "$RUNNER_TEMP/map-head.txt" || true
+              echo "::notice title=engine map head::$(cat "$RUNNER_TEMP/map-head.txt")"
+              pref=$(grep -i -m1 'preferred load address' "$map" | grep -oE '[0-9a-fA-F]{8,16}' | tail -n 1 || true)
+              if [[ "$pref" =~ ^[0-9a-fA-F]{8,16}$ ]]; then
+                grep -E '^ [0-9a-f]{4}:[0-9a-f]{8} ' "$map" | awk '{print $3, $2}' | sort > "$RUNNER_TEMP/publics.txt" || true
+                names=""
+                for off in $(grep -o 'atlas_engine+0x[0-9a-f]*' "$RUNNER_TEMP/cdb.log" | sed 's/.*+//' | head -n 12); do
+                  target=$(( 0x$pref + off )); best="(no symbol)"
+                  while read -r va name; do
+                    [[ "$va" =~ ^[0-9a-fA-F]{8,16}$ ]] || continue
+                    a=$(( 0x$va ))
+                    if [ "$a" -le "$target" ]; then best="$name +$(( target - a ))"; else break; fi
+                  done < "$RUNNER_TEMP/publics.txt"
+                  names="$names$off: ${best:0:150}%0A"
+                done
+                echo "$names" | sed 's/%0A/\n/g'
+                echo "::notice title=engine crash functions::${names:-none}"
+              else
+                echo "::notice title=engine crash functions::map has no preferred load address (see the map head)"
+              fi
             else
               echo "::notice title=engine crash functions::no map file"
             fi
