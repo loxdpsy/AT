@@ -105,6 +105,8 @@ if(MSVC)
   # (x64) does not need the include, and it is not changed.
   if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/FIcstdint>")
+    # marian's flags include /MP and /GL (MSVC options). clang-cl does not use them, and marian builds with -Werror.
+    add_compile_options(-Wno-unused-command-line-argument)
   endif()
 else()
   add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-include;cstdint>")
