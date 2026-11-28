@@ -308,7 +308,6 @@ jobs:
             code=$?
             echo "probe $label: exit $code"
             echo "$out" | tail -n 8
-            echo "::notice title=engine probe $label::exit $code: $(echo "$out" | tail -n 4 | tr '\r\n' '  ' | sed 's/%/%25/g' | cut -c1-500)"
           }
           probe "no-arguments"
           probe "empty-folder" "$RUNNER_TEMP/empty-pack"
@@ -322,42 +321,14 @@ jobs:
           cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | grep -i arm64 | head -n 1 || true)
           if [ -z "$cdb" ]; then cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | head -n 1 || true); fi
           echo "debugger: ${cdb:-not found}"
-          echo "::notice title=engine probe debugger::${cdb:-not found}"
           if [ -n "$cdb" ] && [ -f "$RUNNER_TEMP/pack/model.enfr.npz" ]; then
             # -g: the start is not a breakpoint. The first exception stops the program, and kv prints the stack.
-            "$cdb" -g -y "$(cygpath -w "$(dirname "$exe")" 2>/dev/null || dirname "$exe")" -c "kv 40; r; u @\$ip-0x40 L16; !analyze -v; q" "$exe" "$RUNNER_TEMP/pack" > "$RUNNER_TEMP/cdb.log" 2>&1 < /dev/null || true
-            stack=$(grep -E '!|Access violation|ExceptionAddress|exception|^[ 0-9a-f`]+ ' "$RUNNER_TEMP/cdb.log" | head -n 30 | cut -c1-170 | sed 's/%/%25/g; s/\r//g' | awk 'BEGIN{ORS="%0A"}{print}') || true
+            "$cdb" -g -y "$(cygpath -w "$(dirname "$exe")" 2>/dev/null || dirname "$exe")" -c ".lines -e; kv 40; r; q" "$exe" "$RUNNER_TEMP/pack" > "$RUNNER_TEMP/cdb.log" 2>&1 < /dev/null || true
+            stack=$(grep -E 'atlas_engine!|\.cpp|\.hpp|\.h ?\(|\.h$|ntdll!|KERNEL32' "$RUNNER_TEMP/cdb.log" | head -n 18 | cut -c1-200 | sed 's/%/%25/g; s/\r//g' | awk 'BEGIN{ORS="%0A"}{print}') || true
             echo "$stack" | sed 's/%0A/\n/g' | head -n 40
             echo "::notice title=engine crash stack (cdb)::${stack:-no stack lines found}"
-            detail=$(grep -v -E 'ModLoad|Loaded|SYMSRV|symbol|^\s*$' "$RUNNER_TEMP/cdb.log" | tr -d '\r' | tail -n 60 | cut -c1-200 || true)
-            for i in 0 1 2 3; do
-              chunk=$(echo "$detail" | sed -n "$((i*15+1)),$((i*15+15))p" | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}')
-              echo "::notice title=engine crash detail $((i+1))::${chunk:-none}"
-            done
-            # Names for the addresses: the map file (linker /MAP) lists each public symbol with its address. The frame
-            # offsets are from the image base, so each one is added to the preferred load address, and the last symbol at or
-            # below it is the function.
-            map=$(find build/engine -name 'atlas-engine*.map' | head -n 1 || true)
-            if [ -n "$map" ]; then
-              # Public symbols are listed as "seg:offset name address". The frame offsets are RVAs, so the text segment
-              # offset is the RVA minus 0x1000. For each frame, print the last public at or below that offset.
-              grep -E '^ 0001:[0-9a-fA-F]{8} ' "$map" | tr -d '\r' | sort -k1,1 > "$RUNNER_TEMP/publics-text.txt" || true
-              echo "publics in .text: $(wc -l < "$RUNNER_TEMP/publics-text.txt" 2>/dev/null || echo 0)"
-              head -n 3 "$RUNNER_TEMP/publics-text.txt" 2>/dev/null | cut -c1-160 || true
-              names=""
-              for off in $(grep -o 'atlas_engine+0x[0-9a-f]*' "$RUNNER_TEMP/cdb.log" | sed 's/.*+0x//' | head -n 8); do
-                target=$(( 0x$off - 0x1000 )); best="(none)"
-                while read -r seg name rest; do
-                  so=${seg#0001:}
-                  [[ "$so" =~ ^[0-9a-fA-F]{8}$ ]] || continue
-                  if (( 0x$so <= target )); then best="$name +$(( target - 0x$so ))"; else break; fi
-                done < "$RUNNER_TEMP/publics-text.txt"
-                names="$names 0x$off = ${best:0:120};"
-              done
-              echo "::notice title=engine crash functions::${names:-none}"
-            else
-              echo "::notice title=engine crash functions::no map file"
-            fi
+            regs=$(grep -E '^(x[0-9]+|pc|sp|lr|fp|cpsr)[ =]' "$RUNNER_TEMP/cdb.log" | tr -d '\r' | head -n 12 | cut -c1-200 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}') || true
+            echo "::notice title=engine crash registers::${regs:-none}"
           fi
 
       - name: Translate English to French with the real language pack
