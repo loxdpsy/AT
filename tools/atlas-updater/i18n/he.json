@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "אנגלית ואותיות לטיניות. מודלים CC BY-SA 4.0. כ-12 MB.",
  "Installed the text recognition models (ocrs).": "מודלי זיהוי הטקסט (ocrs) הותקנו.",
  "Installing the text recognition models...": "מתקין את מודלי זיהוי הטקסט...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "שפות רבות. Apache-2.0, דורש ספרייה מקומית. עדיין לא נוסף."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "שפות רבות. Apache-2.0, דורש ספרייה מקומית. עדיין לא נוסף.",
+ "You have the latest version.": "יש לך את הגרסה האחרונה.",
+ "Starting...": "מתחיל...",
+ "Found on this computer": "נמצא במחשב הזה",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "נותרו כ-{} שניות",
+ "About {} minutes left": "נותרו כ-{} דקות",
+ "Ready to install.": "מוכן להתקנה."
 }

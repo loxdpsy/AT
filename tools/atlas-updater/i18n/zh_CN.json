@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "英文和拉丁字母。模型为 CC BY-SA 4.0。约 12 MB。",
  "Installed the text recognition models (ocrs).": "已安装文字识别模型（ocrs）。",
  "Installing the text recognition models...": "正在安装文字识别模型...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "支持多种语言。Apache-2.0，需要本地库。尚未添加。"
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "支持多种语言。Apache-2.0，需要本地库。尚未添加。",
+ "You have the latest version.": "您已是最新版本。",
+ "Starting...": "正在启动...",
+ "Found on this computer": "在此电脑上找到",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "约剩 {} 秒",
+ "About {} minutes left": "约剩 {} 分钟",
+ "Ready to install.": "准备好安装。"
 }

@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "الإنجليزية والحروف اللاتينية. النماذج CC BY-SA 4.0. نحو 12 ميغابايت.",
  "Installed the text recognition models (ocrs).": "تم تثبيت نماذج التعرف على النص (ocrs).",
  "Installing the text recognition models...": "جارٍ تثبيت نماذج التعرف على النص...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "لغات كثيرة. Apache-2.0، ويحتاج إلى مكتبة أصلية. لم تُضف بعد."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "لغات كثيرة. Apache-2.0، ويحتاج إلى مكتبة أصلية. لم تُضف بعد.",
+ "You have the latest version.": "لديك أحدث إصدار.",
+ "Starting...": "جارٍ البدء...",
+ "Found on this computer": "تم العثور عليه على هذا الكمبيوتر",
+ "{} of {} MB": "{} / {} ميغابايت",
+ "About {} seconds left": "متبقي حوالي {} ثانية",
+ "About {} minutes left": "متبقي حوالي {} دقيقة",
+ "Ready to install.": "جاهز للتثبيت."
 }

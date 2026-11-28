@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "Englanti ja latinalaiset kirjaimet. Mallit CC BY-SA 4.0. Noin 12 Mt.",
  "Installed the text recognition models (ocrs).": "Tekstintunnistusmallit (ocrs) asennettiin.",
  "Installing the text recognition models...": "Asennetaan tekstintunnistusmalleja...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "Monia kieliä. Apache-2.0, tarvitsee natiivikirjaston. Ei vielä lisätty."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "Monia kieliä. Apache-2.0, tarvitsee natiivikirjaston. Ei vielä lisätty.",
+ "You have the latest version.": "Sinulla on uusin versio.",
+ "Starting...": "Käynnistetään...",
+ "Found on this computer": "Löytyi tältä tietokoneelta",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "Noin {} sekuntia jäljellä",
+ "About {} minutes left": "Noin {} minuuttia jäljellä",
+ "Ready to install.": "Valmis asennettavaksi."
 }

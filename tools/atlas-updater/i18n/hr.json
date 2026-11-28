@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "Engleska i latinična slova. Modeli CC BY-SA 4.0. Oko 12 MB.",
  "Installed the text recognition models (ocrs).": "Modeli za prepoznavanje teksta (ocrs) su instalirani.",
  "Installing the text recognition models...": "Instaliraju se modeli za prepoznavanje teksta...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "Mnogo jezika. Apache-2.0, treba izvorna biblioteka. Još nije dodano."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "Mnogo jezika. Apache-2.0, treba izvorna biblioteka. Još nije dodano.",
+ "You have the latest version.": "Imate najnoviju verziju.",
+ "Starting...": "Pokretanje...",
+ "Found on this computer": "Pronađeno na ovom računalu",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "Preostalo je oko {} sekundi",
+ "About {} minutes left": "Preostalo je oko {} minuta",
+ "Ready to install.": "Spremno za instalaciju."
 }

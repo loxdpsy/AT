@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "Enskir og latnesir stafir. Módel CC BY-SA 4.0. Um 12 MB.",
  "Installed the text recognition models (ocrs).": "Textagreiningarlíkönin (ocrs) voru sett upp.",
  "Installing the text recognition models...": "Set upp textagreiningarlíkönin...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "Mörg tungumál. Apache-2.0, þarfnast innfædds safns. Ekki enn bætt við."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "Mörg tungumál. Apache-2.0, þarfnast innfædds safns. Ekki enn bætt við.",
+ "You have the latest version.": "Þú ert með nýjustu útgáfuna.",
+ "Starting...": "Ræsi...",
+ "Found on this computer": "Fannst í þessari tölvu",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "Um {} sekúndur eftir",
+ "About {} minutes left": "Um {} mínútur eftir",
+ "Ready to install.": "Tilbúið til uppsetningar."
 }

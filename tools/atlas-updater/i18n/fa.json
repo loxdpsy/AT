@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "انگلیسی و حروف لاتین. مدل‌ها CC BY-SA 4.0. حدود ۱۲ مگابایت.",
  "Installed the text recognition models (ocrs).": "مدل‌های تشخیص متن (ocrs) نصب شدند.",
  "Installing the text recognition models...": "در حال نصب مدل‌های تشخیص متن...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "زبان‌های زیاد. Apache-2.0، به یک کتابخانهٔ بومی نیاز دارد. هنوز اضافه نشده است."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "زبان‌های زیاد. Apache-2.0، به یک کتابخانهٔ بومی نیاز دارد. هنوز اضافه نشده است.",
+ "You have the latest version.": "شما آخرین نسخه را دارید.",
+ "Starting...": "در حال شروع...",
+ "Found on this computer": "در این رایانه پیدا شد",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "حدود {} ثانیه مانده",
+ "About {} minutes left": "حدود {} دقیقه مانده",
+ "Ready to install.": "آماده نصب."
 }

@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "Chữ cái tiếng Anh và Latinh. Mô hình CC BY-SA 4.0. Khoảng 12 MB.",
  "Installed the text recognition models (ocrs).": "Đã cài đặt các mô hình nhận dạng văn bản (ocrs).",
  "Installing the text recognition models...": "Đang cài đặt các mô hình nhận dạng văn bản...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "Nhiều ngôn ngữ. Apache-2.0, cần thư viện gốc. Chưa được thêm."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "Nhiều ngôn ngữ. Apache-2.0, cần thư viện gốc. Chưa được thêm.",
+ "You have the latest version.": "Bạn đang dùng phiên bản mới nhất.",
+ "Starting...": "Đang khởi động...",
+ "Found on this computer": "Đã tìm thấy trên máy tính này",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "Còn khoảng {} giây",
+ "About {} minutes left": "Còn khoảng {} phút",
+ "Ready to install.": "Sẵn sàng cài đặt."
 }

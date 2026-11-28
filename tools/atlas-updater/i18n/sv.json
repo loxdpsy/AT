@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "Engelska och latinska bokstäver. Modeller CC BY-SA 4.0. Cirka 12 MB.",
  "Installed the text recognition models (ocrs).": "Modellerna för textigenkänning (ocrs) har installerats.",
  "Installing the text recognition models...": "Installerar modellerna för textigenkänning...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "Många språk. Apache-2.0, kräver ett inbyggt bibliotek. Ännu inte tillagt."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "Många språk. Apache-2.0, kräver ett inbyggt bibliotek. Ännu inte tillagt.",
+ "You have the latest version.": "Du har den senaste versionen.",
+ "Starting...": "Startar...",
+ "Found on this computer": "Hittades på den här datorn",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "Cirka {} sekunder kvar",
+ "About {} minutes left": "Cirka {} minuter kvar",
+ "Ready to install.": "Redo att installera."
 }

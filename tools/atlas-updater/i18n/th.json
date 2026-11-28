@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "ภาษาอังกฤษและอักษรละติน โมเดล CC BY-SA 4.0 ประมาณ 12 MB",
  "Installed the text recognition models (ocrs).": "ติดตั้งโมเดลการจดจำข้อความ (ocrs) แล้ว",
  "Installing the text recognition models...": "กำลังติดตั้งโมเดลการจดจำข้อความ...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "หลายภาษา Apache-2.0 ต้องใช้ไลบรารีเนทีฟ ยังไม่ได้เพิ่ม"
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "หลายภาษา Apache-2.0 ต้องใช้ไลบรารีเนทีฟ ยังไม่ได้เพิ่ม",
+ "You have the latest version.": "คุณมีเวอร์ชันล่าสุดแล้ว",
+ "Starting...": "กำลังเริ่มต้น...",
+ "Found on this computer": "พบในคอมพิวเตอร์เครื่องนี้",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "เหลืออีกประมาณ {} วินาที",
+ "About {} minutes left": "เหลืออีกประมาณ {} นาที",
+ "Ready to install.": "พร้อมติดตั้ง"
 }

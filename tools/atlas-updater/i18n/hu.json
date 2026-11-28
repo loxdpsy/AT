@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "Angol és latin betűk. Modellek CC BY-SA 4.0. Kb. 12 MB.",
  "Installed the text recognition models (ocrs).": "A szövegfelismerő modellek (ocrs) telepítve lettek.",
  "Installing the text recognition models...": "A szövegfelismerő modellek telepítése...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "Sok nyelv. Apache-2.0, natív könyvtárat igényel. Még nincs hozzáadva."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "Sok nyelv. Apache-2.0, natív könyvtárat igényel. Még nincs hozzáadva.",
+ "You have the latest version.": "A legújabb verzió van meg Önnél.",
+ "Starting...": "Indítás...",
+ "Found on this computer": "Ezen a számítógépen található",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "Körülbelül {} másodperc van hátra",
+ "About {} minutes left": "Körülbelül {} perc van hátra",
+ "Ready to install.": "Készen áll a telepítésre."
 }

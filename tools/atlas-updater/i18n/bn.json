@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "ইংরেজি ও ল্যাটিন হরফ। মডেল CC BY-SA 4.0। প্রায় ১২ MB।",
  "Installed the text recognition models (ocrs).": "টেক্সট শনাক্তকরণ মডেল (ocrs) ইনস্টল হয়েছে।",
  "Installing the text recognition models...": "টেক্সট শনাক্তকরণ মডেল ইনস্টল করা হচ্ছে...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "অনেক ভাষা। Apache-2.0, একটি নেটিভ লাইব্রেরি লাগে। এখনও যোগ করা হয়নি।"
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "অনেক ভাষা। Apache-2.0, একটি নেটিভ লাইব্রেরি লাগে। এখনও যোগ করা হয়নি।",
+ "You have the latest version.": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+ "Starting...": "শুরু হচ্ছে...",
+ "Found on this computer": "এই কম্পিউটারে পাওয়া গেছে",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "আনুমানিক {} সেকেন্ড বাকি",
+ "About {} minutes left": "আনুমানিক {} মিনিট বাকি",
+ "Ready to install.": "ইনস্টল করার জন্য প্রস্তুত।"
 }

@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "İngilizce ve Latin harfleri. Modeller CC BY-SA 4.0. Yaklaşık 12 MB.",
  "Installed the text recognition models (ocrs).": "Metin tanıma modelleri (ocrs) yüklendi.",
  "Installing the text recognition models...": "Metin tanıma modelleri yükleniyor...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "Birçok dil. Apache-2.0, yerel bir kütüphane gerektirir. Henüz eklenmedi."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "Birçok dil. Apache-2.0, yerel bir kütüphane gerektirir. Henüz eklenmedi.",
+ "You have the latest version.": "En son sürümü kullanıyorsunuz.",
+ "Starting...": "Başlatılıyor...",
+ "Found on this computer": "Bu bilgisayarda bulundu",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "Yaklaşık {} saniye kaldı",
+ "About {} minutes left": "Yaklaşık {} dakika kaldı",
+ "Ready to install.": "Yüklemeye hazır."
 }

@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "英語とラテン文字。モデルは CC BY-SA 4.0。約 12 MB。",
  "Installed the text recognition models (ocrs).": "文字認識モデル（ocrs）をインストールしました。",
  "Installing the text recognition models...": "文字認識モデルをインストールしています...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "多言語対応。Apache-2.0。ネイティブライブラリが必要。未追加。"
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "多言語対応。Apache-2.0。ネイティブライブラリが必要。未追加。",
+ "You have the latest version.": "最新バージョンです。",
+ "Starting...": "開始しています...",
+ "Found on this computer": "このコンピューターで見つかりました",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "残り約{}秒",
+ "About {} minutes left": "残り約{}分",
+ "Ready to install.": "インストールの準備ができました。"
 }

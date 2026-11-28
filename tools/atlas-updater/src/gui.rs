@@ -215,8 +215,8 @@ pub fn run(show_window: bool) -> Result<(), String> {
         viewport: egui::ViewportBuilder::default()
             .with_title("Atlas Helper")
             .with_app_id("atlas-translation-helper")
-            .with_inner_size([780.0, 580.0])
-            .with_min_inner_size([620.0, 460.0])
+            .with_inner_size([940.0, 620.0])
+            .with_min_inner_size([780.0, 520.0])
             .with_icon(Arc::new(window_icon))
             .with_visible(show_window),
         ..Default::default()
@@ -291,6 +291,10 @@ pub fn run(show_window: bool) -> Result<(), String> {
                 _engine: engine,
             };
             helper.refresh();
+            // Screenshots only: opens the download window with a transfer that moves on its own.
+            if std::env::var_os("ATLAS_HELPER_DEMO_PROGRESS").is_some() {
+                helper.demo_progress();
+            }
             Ok(Box::new(helper) as Box<dyn eframe::App>)
         }),
     )
@@ -382,20 +386,41 @@ impl eframe::App for Helper {
 
         let border = if dark { DARK_BORDER } else { BORDER };
         let accent = ui.visuals().selection.bg_fill;
+        // The footer shows the latest release next to the status, like the launcher's "checked" line.
+        let latest_text: Option<String> = self
+            .status
+            .as_ref()
+            .and_then(|s| s.latest.as_ref().ok())
+            .map(|v| trf!("Latest release: {}", v));
+
         egui::Panel::top("header")
             .frame(
                 egui::Frame::new()
-                    .fill(if dark { DARK_CARD } else { Color32::WHITE })
+                    .fill(if dark { DARK_SIDEBAR } else { SIDEBAR })
                     .stroke(egui::Stroke::new(1.0, border))
-                    .inner_margin(egui::Margin::symmetric(18, 12)),
+                    .inner_margin(egui::Margin::symmetric(16, 10)),
             )
             .show_inside(ui, |ui| {
                 row(ui, self.rtl, |ui| {
-                    ui.add(egui::Image::new(&self.logo).fit_to_exact_size(egui::vec2(30.0, 30.0)));
-                    ui.add_space(8.0);
-                    ui.label(RichText::new("Atlas Helper").size(17.0).strong());
-                    ui.add_space(6.0);
-                    pill(ui, &trf!("Version {}", crate::app_version()), accent);
+                    ui.add(egui::Image::new(&self.logo).fit_to_exact_size(egui::vec2(26.0, 26.0)));
+                    ui.add_space(4.0);
+                    ui.label(RichText::new("ATLAS").strong().size(15.0));
+                    ui.add_space(14.0);
+                    for (tab, label) in [
+                        (Tab::Extension, tr("Extension")),
+                        (Tab::Offline, tr("Offline translation")),
+                        (Tab::Connections, tr("Connections")),
+                        (Tab::Settings, tr("Settings")),
+                        (Tab::About, tr("About")),
+                    ] {
+                        nav_tab(ui, &mut self.tab, tab, &label);
+                    }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if ui.add(egui::Button::new(tr("Quit helper"))).clicked() {
+                            actions.push(Action::Quit);
+                        }
+                        pill(ui, &trf!("Version {}", crate::app_version()), accent);
+                    });
                 });
                 if let Some(latest) = &newer_helper {
                     ui.add_space(6.0);
@@ -414,34 +439,10 @@ impl eframe::App for Helper {
                 }
             });
 
-        let tabs_side = if self.rtl { egui::Panel::right("tabs") } else { egui::Panel::left("tabs") };
-        tabs_side
-            .resizable(false)
-            .default_size(208.0)
-            .frame(
-                egui::Frame::new()
-                    .fill(if dark { DARK_SIDEBAR } else { SIDEBAR })
-                    .stroke(egui::Stroke::new(1.0, border))
-                    .inner_margin(egui::Margin::symmetric(12, 16)),
-            )
-            .show_inside(ui, |ui| {
-                let rtl = self.rtl;
-                tab_button(ui, &mut self.tab, Tab::Extension, &tr("Extension"), rtl);
-                tab_button(ui, &mut self.tab, Tab::Offline, &tr("Offline translation"), rtl);
-                tab_button(ui, &mut self.tab, Tab::Connections, &tr("Connections"), rtl);
-                tab_button(ui, &mut self.tab, Tab::Settings, &tr("Settings"), rtl);
-                tab_button(ui, &mut self.tab, Tab::About, &tr("About"), rtl);
-                let spare = (ui.available_height() - 40.0).max(12.0);
-                ui.add_space(spare);
-                if ui.add_sized([ui.available_width(), 32.0], egui::Button::new(tr("Quit helper"))).clicked() {
-                    actions.push(Action::Quit);
-                }
-            });
-
         egui::Panel::bottom("footer")
             .frame(
                 egui::Frame::new()
-                    .fill(if dark { DARK_CARD } else { Color32::WHITE })
+                    .fill(if dark { DARK_SIDEBAR } else { Color32::WHITE })
                     .stroke(egui::Stroke::new(1.0, border))
                     .inner_margin(egui::Margin::symmetric(16, 8)),
             )
@@ -459,6 +460,11 @@ impl eframe::App for Helper {
                         status_dot(ui, color);
                         ui.label(RichText::new(tr("Ready.")).color(color));
                     }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        if let Some(text) = &latest_text {
+                            ui.label(RichText::new(text.as_str()).small().color(muted(ui)));
+                        }
+                    });
                 });
             });
 
@@ -496,17 +502,37 @@ impl eframe::App for Helper {
 }
 
 impl Helper {
+    /// Screenshots only (ATLAS_HELPER_DEMO_PROGRESS): opens the download window with a transfer that moves on its own,
+    /// so the window can be seen without a real download.
+    fn demo_progress(&mut self) {
+        let progress = Arc::new(transfer::Progress::default());
+        progress.total.store(131 * 1_048_576, Ordering::Relaxed);
+        progress.set_stage("Downloading the offline engine...");
+        let feed = Arc::clone(&progress);
+        thread::spawn(move || {
+            while feed.done.load(Ordering::Relaxed) < feed.total.load(Ordering::Relaxed) {
+                thread::sleep(Duration::from_millis(150));
+                feed.done.fetch_add(2 * 1_048_576, Ordering::Relaxed);
+            }
+        });
+        self.progress = Some(progress);
+    }
+
     fn extension_tab(&mut self, ui: &mut egui::Ui, idle: bool, actions: &mut Vec<Action>) {
-        ui.label(RichText::new(tr("Atlas Translation extension")).size(22.0).strong());
+        ui.heading(tr("Atlas Translation extension"));
         ui.label(
             RichText::new(tr("Install or update the extension here. Firefox users get updates from the Add-ons store, so they only need the link below."))
                 .color(muted(ui)),
         );
         ui.add_space(14.0);
+        let accent = ui.visuals().selection.bg_fill;
 
         card(ui, |ui| {
-            ui.label(RichText::new(tr("Folder with the unpacked copy of the extension (Chromium browsers)")).strong());
-            ui.add_space(4.0);
+            row(ui, self.rtl, |ui| {
+                badge(ui, "01", accent);
+                ui.label(RichText::new(tr("Folder with the unpacked copy of the extension (Chromium browsers)")).strong());
+            });
+            ui.add_space(8.0);
             row(ui, self.rtl, |ui| {
                 let width = (ui.available_width() - 110.0).max(160.0);
                 ui.add(egui::TextEdit::singleline(&mut self.folder).desired_width(width));
@@ -522,7 +548,6 @@ impl Helper {
                 }
                 Some(status) => {
                     let dark = ui.visuals().dark_mode;
-                    let accent = ui.visuals().selection.bg_fill;
                     egui::Frame::new()
                         .fill(if dark { DARK_INSET } else { PAPER })
                         .corner_radius(egui::CornerRadius::same(12))
@@ -561,10 +586,9 @@ impl Helper {
             }
 
             ui.add_space(14.0);
-            let accent = ui.visuals().selection.bg_fill;
+            let ready = idle && !self.folder.trim().is_empty();
             row(ui, self.rtl, |ui| {
-                let install = egui::Button::new(RichText::new(tr("Install or update")).strong().color(Color32::WHITE)).fill(accent);
-                if ui.add_enabled(idle && !self.folder.trim().is_empty(), install).clicked() {
+                if primary_button(ui, tr("Install or update"), ready).clicked() {
                     actions.push(Action::Install);
                 }
                 if ui.add_enabled(idle, egui::Button::new(tr("Check again"))).clicked() {
@@ -582,10 +606,11 @@ impl Helper {
         if self.detected.is_empty() {
             ui.label(RichText::new(tr("No browser was found on this computer. Install one, then open the helper again.")).color(muted(ui)));
         }
-        for browser in self.detected.clone() {
+        for (index, browser) in self.detected.clone().into_iter().enumerate() {
             let guide = browsers::guide(&browser, &self.folder);
             card(ui, |ui| {
                 row(ui, self.rtl, |ui| {
+                    badge(ui, &format!("{:02}", index + 2), accent);
                     ui.label(RichText::new(browser.name.as_str()).strong());
                     pill(ui, &tr("Found on this computer"), GREEN);
                 });
@@ -2120,36 +2145,48 @@ fn status_dot(ui: &mut egui::Ui, color: Color32) {
     ui.painter().circle_filled(rect.center(), 4.0, color);
 }
 
-/// A tab in the sidebar: a full-width row with the label, a soft fill and an accent bar when it is the open tab.
-fn tab_button(ui: &mut egui::Ui, current: &mut Tab, tab: Tab, label: &str, rtl: bool) {
+/// A tab in the top bar: a rounded pill, solid (white on dark, black on light) when it is the open tab.
+fn nav_tab(ui: &mut egui::Ui, current: &mut Tab, tab: Tab, label: &str) {
     let selected = *current == tab;
-    let accent = ui.visuals().selection.bg_fill;
-    let text_color = if selected { accent } else { ui.visuals().text_color() };
-    let hover_fill = ui.visuals().widgets.hovered.weak_bg_fill;
-    let (rect, response) = ui.allocate_exact_size(egui::vec2(ui.available_width(), 40.0), egui::Sense::click());
-    let fill = if selected {
-        accent.gamma_multiply(0.16)
-    } else if response.hovered() {
-        hover_fill
-    } else {
-        Color32::TRANSPARENT
-    };
-    let painter = ui.painter();
-    painter.rect_filled(rect, egui::CornerRadius::same(10), fill);
-    let (anchor, x) = if rtl {
-        (egui::Align2::RIGHT_CENTER, rect.right() - 16.0)
-    } else {
-        (egui::Align2::LEFT_CENTER, rect.left() + 16.0)
-    };
-    painter.text(egui::pos2(x, rect.center().y), anchor, label, egui::FontId::proportional(14.5), text_color);
-    if selected {
-        let bar_x = if rtl { rect.right() - 4.0 } else { rect.left() + 2.0 };
-        let bar = egui::Rect::from_min_size(egui::pos2(bar_x, rect.center().y - 10.0), egui::vec2(3.0, 20.0));
-        painter.rect_filled(bar, egui::CornerRadius::same(2), accent);
-    }
-    if response.clicked() {
+    let dark = ui.visuals().dark_mode;
+    let solid = if dark { Color32::WHITE } else { Color32::from_rgb(0x0e, 0x11, 0x17) };
+    let on_solid = if dark { Color32::from_rgb(0x0e, 0x11, 0x17) } else { Color32::WHITE };
+    let (fill, text) = if selected { (solid, on_solid) } else { (Color32::TRANSPARENT, muted(ui)) };
+    let button = egui::Button::new(RichText::new(label.to_uppercase()).small().strong().color(text))
+        .fill(fill)
+        .corner_radius(egui::CornerRadius::same(255))
+        .min_size(egui::vec2(0.0, 30.0));
+    if ui.add(button).clicked() {
         *current = tab;
     }
+}
+
+/// The main action of a card: a solid button in the text colour (white on dark, black on light), as in the launcher.
+fn primary_button(ui: &mut egui::Ui, text: String, enabled: bool) -> egui::Response {
+    let dark = ui.visuals().dark_mode;
+    let (fill, fg) = if dark {
+        (Color32::WHITE, Color32::from_rgb(0x0e, 0x11, 0x17))
+    } else {
+        (Color32::from_rgb(0x0e, 0x11, 0x17), Color32::WHITE)
+    };
+    ui.add_enabled(
+        enabled,
+        egui::Button::new(RichText::new(text).strong().color(fg))
+            .fill(fill)
+            .corner_radius(egui::CornerRadius::same(12))
+            .min_size(egui::vec2(170.0, 34.0)),
+    )
+}
+
+/// A small number in a rounded square, the way the launcher numbers its apps (01, 02 ...).
+fn badge(ui: &mut egui::Ui, text: &str, color: Color32) {
+    egui::Frame::new()
+        .fill(color)
+        .corner_radius(egui::CornerRadius::same(8))
+        .inner_margin(egui::Margin::symmetric(8, 3))
+        .show(ui, |ui| {
+            ui.label(RichText::new(text).monospace().small().strong().color(Color32::WHITE));
+        });
 }
 
 /// Makes a square icon from `icon` (the logo is wide): the logo is centred on a transparent square of `size` pixels.

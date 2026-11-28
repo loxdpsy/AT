@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "Англійська та латинські літери. Моделі CC BY-SA 4.0. Близько 12 МБ.",
  "Installed the text recognition models (ocrs).": "Моделі розпізнавання тексту (ocrs) встановлено.",
  "Installing the text recognition models...": "Встановлення моделей розпізнавання тексту...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "Багато мов. Apache-2.0, потрібна нативна бібліотека. Ще не додано."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "Багато мов. Apache-2.0, потрібна нативна бібліотека. Ще не додано.",
+ "You have the latest version.": "У вас остання версія.",
+ "Starting...": "Запуск...",
+ "Found on this computer": "Знайдено на цьому комп'ютері",
+ "{} of {} MB": "{} / {} МБ",
+ "About {} seconds left": "Залишилось близько {} с",
+ "About {} minutes left": "Залишилось близько {} хв",
+ "Ready to install.": "Готово до встановлення."
 }

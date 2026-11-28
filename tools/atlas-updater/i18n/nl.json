@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "Engels en Latijnse letters. Modellen CC BY-SA 4.0. Ongeveer 12 MB.",
  "Installed the text recognition models (ocrs).": "De modellen voor tekstherkenning (ocrs) zijn geïnstalleerd.",
  "Installing the text recognition models...": "De modellen voor tekstherkenning worden geïnstalleerd...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "Veel talen. Apache-2.0, heeft een native bibliotheek nodig. Nog niet toegevoegd."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "Veel talen. Apache-2.0, heeft een native bibliotheek nodig. Nog niet toegevoegd.",
+ "You have the latest version.": "U heeft de nieuwste versie.",
+ "Starting...": "Bezig met starten...",
+ "Found on this computer": "Gevonden op deze computer",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "Nog ongeveer {} seconden",
+ "About {} minutes left": "Nog ongeveer {} minuten",
+ "Ready to install.": "Klaar om te installeren."
 }

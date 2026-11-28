@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "Angļu un latīņu burti. Modeļi CC BY-SA 4.0. Ap 12 MB.",
  "Installed the text recognition models (ocrs).": "Teksta atpazīšanas modeļi (ocrs) ir instalēti.",
  "Installing the text recognition models...": "Notiek teksta atpazīšanas modeļu instalēšana...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "Daudzas valodas. Apache-2.0, nepieciešama vietējā bibliotēka. Vēl nav pievienots."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "Daudzas valodas. Apache-2.0, nepieciešama vietējā bibliotēka. Vēl nav pievienots.",
+ "You have the latest version.": "Jums ir jaunākā versija.",
+ "Starting...": "Notiek palaišana...",
+ "Found on this computer": "Atrasts šajā datorā",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "Aptuveni {} sekundes atlikušas",
+ "About {} minutes left": "Aptuveni {} minūtes atlikušas",
+ "Ready to install.": "Gatavs instalēšanai."
 }

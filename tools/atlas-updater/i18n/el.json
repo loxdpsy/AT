@@ -172,5 +172,12 @@
  "English and Latin letters. Models CC BY-SA 4.0. About 12 MB.": "Αγγλικά και λατινικοί χαρακτήρες. Μοντέλα CC BY-SA 4.0. Περίπου 12 MB.",
  "Installed the text recognition models (ocrs).": "Τα μοντέλα αναγνώρισης κειμένου (ocrs) εγκαταστάθηκαν.",
  "Installing the text recognition models...": "Εγκατάσταση των μοντέλων αναγνώρισης κειμένου...",
- "Many languages. Apache-2.0, needs a native library. Not added yet.": "Πολλές γλώσσες. Apache-2.0, χρειάζεται εγγενή βιβλιοθήκη. Δεν έχει προστεθεί ακόμη."
+ "Many languages. Apache-2.0, needs a native library. Not added yet.": "Πολλές γλώσσες. Apache-2.0, χρειάζεται εγγενή βιβλιοθήκη. Δεν έχει προστεθεί ακόμη.",
+ "You have the latest version.": "Έχετε την πιο πρόσφατη έκδοση.",
+ "Starting...": "Εκκίνηση...",
+ "Found on this computer": "Βρέθηκε σε αυτόν τον υπολογιστή",
+ "{} of {} MB": "{} / {} MB",
+ "About {} seconds left": "Απομένουν περίπου {} δευτερόλεπτα",
+ "About {} minutes left": "Απομένουν περίπου {} λεπτά",
+ "Ready to install.": "Έτοιμο για εγκατάσταση."
 }
