@@ -8,7 +8,7 @@ import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";
 import { once } from "node:events";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import readline from "node:readline";
@@ -25,7 +25,11 @@ const catalogue = JSON.parse(await readFile(path.join(root, "tools", "atlas-upda
 const pack = catalogue.packs.find(p => p.pair === "enfr");
 if (!pack) throw new Error("the catalogue has no English to French pack");
 
-const dir = await mkdtemp(path.join(os.tmpdir(), "atlas-engine-smoke-"));
+// ATLAS_SMOKE_DIR: keep the pack in this folder (it is not removed), so a debugger can start the engine on it.
+const dir = process.env.ATLAS_SMOKE_DIR
+  ? path.resolve(process.env.ATLAS_SMOKE_DIR)
+  : await mkdtemp(path.join(os.tmpdir(), "atlas-engine-smoke-"));
+if (process.env.ATLAS_SMOKE_DIR) await mkdir(dir, { recursive: true });
 // ATLAS_FP32_MODEL_URL: a float32 model (the .npz of a training run) replaces the int8 model of the pack. It is not in
 // the catalogue yet, so its size and SHA-256 are printed instead of checked. This is the ARM build's test.
 const fp32Url = process.env.ATLAS_FP32_MODEL_URL || "";

@@ -288,12 +288,15 @@ jobs:
           echo "lib=$lib" >> "$GITHUB_OUTPUT"
           echo "checker=$checker" >> "$GITHUB_OUTPUT"
 
-      # Windows ARM64 only, for diagnosis: the program runs with no arguments and with an empty folder. Its exit code
-      # shows whether it crashes at startup (before any model is read) or while it loads the pack. The results are
-      # kept as notice annotations, because the job log cannot be downloaded from the sandbox.
+      # Windows ARM64 only, for diagnosis. The program runs with no arguments and with an empty folder: its exit code shows
+      # whether it crashes at startup or while it loads the pack. Then the pack is downloaded into a kept folder (the
+      # smoke test's own download, with the same float32 model) and the program runs on it under the Windows debugger
+      # (cdb), if the image has one. The results are notice annotations, because the job log cannot be downloaded.
       - name: Probe the program start (Windows arm64 only)
         if: runner.os == 'Windows' && runner.arch == 'ARM64' && steps.find.outcome == 'success'
         shell: bash
+        env:
+          ATLAS_FP32_MODEL_URL: ${{ matrix.fp32_url || '' }}
         run: |
           exe="${{ steps.find.outputs.path }}"
           mkdir -p "$RUNNER_TEMP/empty-pack"
@@ -309,6 +312,21 @@ jobs:
           }
           probe "no-arguments"
           probe "empty-folder" "$RUNNER_TEMP/empty-pack"
+
+          # The pack, kept in a folder (the smoke test's download; its own failure later is expected here).
+          ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack" node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/pack-download.log" 2>&1 || true
+          ls -la "$RUNNER_TEMP/pack" 2>/dev/null || echo "no pack folder"
+          cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | grep -i arm64 | head -n 1 || true)
+          if [ -z "$cdb" ]; then cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | head -n 1 || true); fi
+          echo "debugger: ${cdb:-not found}"
+          echo "::notice title=engine probe debugger::${cdb:-not found}"
+          if [ -n "$cdb" ] && [ -f "$RUNNER_TEMP/pack/model.enfr.npz" ]; then
+            # -g: the start is not a breakpoint. The first exception stops the program, and kv prints the stack.
+            "$cdb" -g -c "kv 40; q" "$exe" "$RUNNER_TEMP/pack" > "$RUNNER_TEMP/cdb.log" 2>&1 < /dev/null || true
+            stack=$(grep -E '!|Access violation|ExceptionAddress|exception|^[ 0-9a-f`]+ ' "$RUNNER_TEMP/cdb.log" | head -n 30 | cut -c1-170 | sed 's/%/%25/g; s/\r//g' | awk 'BEGIN{ORS="%0A"}{print}') || true
+            echo "$stack" | sed 's/%0A/\n/g' | head -n 40
+            echo "::notice title=engine crash stack (cdb)::${stack:-no stack lines found}"
+          fi
 
       - name: Translate English to French with the real language pack
         id: smoke
