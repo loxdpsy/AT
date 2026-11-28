@@ -476,7 +476,7 @@ impl eframe::App for Helper {
                 egui::ScrollArea::vertical().show(ui, |ui| {
                     ui.with_layout(egui::Layout::top_down(align), |ui| {
                         // One readable column: the text wraps inside it and never runs under the scroll bar.
-                        let width = ui.available_width().min(720.0);
+                        let width = ui.available_width().min(860.0);
                         ui.set_max_width(width);
                         match self.tab {
                             Tab::Extension => self.extension_tab(ui, idle, &mut actions),
