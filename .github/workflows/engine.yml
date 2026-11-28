@@ -239,18 +239,21 @@ jobs:
       - name: Annotate the build failure
         if: failure() && steps.build.outcome == 'failure'
         run: |
-          grep -iE 'error|fatal|undefined reference|LNK[0-9]+|CMake Error|\*\*\* ' "$RUNNER_TEMP/engine-build.log" | cut -c1-400 | head -n 60 | while IFS= read -r line; do
-            echo "::error title=engine build::${line//%/%25}"
-          done || true
-          # The end of the log too, in chunks of 15 lines (each under the annotation size limit). A build that fails
-          # without an error line shows here. The job log cannot be downloaded from the sandbox, so this is the record.
-          tail -n 90 "$RUNNER_TEMP/engine-build.log" 2>/dev/null | cut -c1-220 | sed 's/%/%25/g; s/\r//g' > "$RUNNER_TEMP/build-tail.txt" || true
-          group=""; n=0
+          # GitHub keeps at most 10 annotations per step, so the groups below are few and large. The end of the log comes
+          # first: it shows the failing command even when no line matches an error pattern. The job log cannot be
+          # downloaded from the sandbox, so these annotations are the record.
+          tail -n 72 "$RUNNER_TEMP/engine-build.log" 2>/dev/null | cut -c1-200 | sed 's/%/%25/g; s/\r//g' > "$RUNNER_TEMP/build-tail.txt" || true
+          group=""; n=0; groups=0
           while IFS= read -r line; do
             group="$group$line%0A"; n=$((n + 1))
-            if [ "$n" -eq 15 ]; then echo "::error title=engine build log (end)::$group"; group=""; n=0; fi
+            if [ "$n" -eq 12 ]; then
+              groups=$((groups + 1)); echo "::error title=engine build log (end $groups)::$group"; group=""; n=0
+            fi
           done < "$RUNNER_TEMP/build-tail.txt"
           if [ -n "$group" ]; then echo "::error title=engine build log (end)::$group"; fi
+          # The error lines of the log, in one annotation (without the source excerpts that mention GetLastError).
+          errors=$(grep -iE 'error:|fatal|undefined reference|LNK[0-9]+|CMake Error|\*\*\* |FAILED' "$RUNNER_TEMP/engine-build.log" | grep -v 'GetLastError' | cut -c1-200 | head -n 12 | sed 's/%/%25/g; s/\r//g' | tr '\n' '\001' | sed 's/\x01/%0A/g') || true
+          if [ -n "$errors" ]; then echo "::error title=engine build errors::$errors"; fi
 
       - name: Find the program
         id: find
