@@ -208,7 +208,11 @@ jobs:
         id: build
         run: |
           set -o pipefail
-          cmake --build build/engine --config Release --parallel 4 ${{ runner.os != 'Windows' && '-- -k' || '' }} 2>&1 | tee "$RUNNER_TEMP/engine-build.log"
+          # Windows ARM64: the tools the build uses, first in the log, for when the build fails before any compiler message.
+          if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Windows" ]; then
+            { echo "tools:"; command -v cmake ninja clang-cl link cl || true; cmake --version | head -n 1; ninja --version; } 2>&1 | tee "$RUNNER_TEMP/engine-build.log"
+          fi
+          cmake --build build/engine --config Release --parallel 4 ${{ runner.os != 'Windows' && '-- -k' || '' }} 2>&1 | tee -a "$RUNNER_TEMP/engine-build.log"
 
       # When the build fails, the compiler and linker error lines are also written as error annotations. Annotations can
       # be read without the job log, so the cause shows even when the log cannot be downloaded.
@@ -218,6 +222,15 @@ jobs:
           grep -iE 'error|fatal|undefined reference|LNK[0-9]+|CMake Error|\*\*\* ' "$RUNNER_TEMP/engine-build.log" | cut -c1-400 | head -n 60 | while IFS= read -r line; do
             echo "::error title=engine build::${line//%/%25}"
           done || true
+          # The end of the log too, in chunks of 15 lines (each under the annotation size limit). A build that fails
+          # without an error line shows here. The job log cannot be downloaded from the sandbox, so this is the record.
+          tail -n 90 "$RUNNER_TEMP/engine-build.log" 2>/dev/null | cut -c1-220 | sed 's/%/%25/g; s/\r//g' > "$RUNNER_TEMP/build-tail.txt" || true
+          group=""; n=0
+          while IFS= read -r line; do
+            group="$group$line%0A"; n=$((n + 1))
+            if [ "$n" -eq 15 ]; then echo "::error title=engine build log (end)::$group"; group=""; n=0; fi
+          done < "$RUNNER_TEMP/build-tail.txt"
+          if [ -n "$group" ]; then echo "::error title=engine build log (end)::$group"; fi
 
       - name: Find the program
         id: find
