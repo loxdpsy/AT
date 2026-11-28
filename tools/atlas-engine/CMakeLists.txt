@@ -109,6 +109,11 @@ if(MSVC)
     add_compile_options(-Wno-unused-command-line-argument)
     # A map file next to each program: the Windows ARM64 crash report gives addresses, and the map names the functions.
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /MAP")
+    # Windows ARM64 only: debug info in a PDB, so cdb names the crash frames. The x64 build is not changed.
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+      add_compile_options(-gcodeview)
+      set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /DEBUG")
+    endif()
   endif()
 else()
   add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-include;cstdint>")
