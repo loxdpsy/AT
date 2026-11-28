@@ -128,6 +128,13 @@ jobs:
             fetch browsermt/simd_utils d0793d86aea9036a5bc77b9ca7791dff024168ca "$src/inference/marian-fork/src/3rd_party/simd_utils"
             sed -i '/#include <stdio.h>/a #include <fenv.h>' "$src/inference/marian-fork/src/3rd_party/simd_utils/simd_utils.h"
           fi
+          # Windows ARM64 (clang-cl). Marian's CMake takes the MSVC branch for clang-cl and passes /flax-vector-conversions,
+          # which clang-cl reads as a file name. The GCC form is the one the clang build on Linux uses, and clang-cl takes it.
+          if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Windows" ]; then
+            marian_cmake="$src/inference/marian-fork/CMakeLists.txt"
+            sed -i 's#add_compile_options(/flax-vector-conversions)#add_compile_options(-flax-vector-conversions)#' "$marian_cmake"
+            grep -q 'add_compile_options(-flax-vector-conversions)' "$marian_cmake" || { echo '::error::the marian CMake flag was not patched'; exit 1; }
+          fi
 
       - name: Set up Node
         uses: actions/setup-node@v4
