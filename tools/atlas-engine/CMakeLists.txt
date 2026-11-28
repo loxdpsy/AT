@@ -105,6 +105,8 @@ if(MSVC)
   # (x64) does not need the include, and it is not changed.
   if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
     add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/FIcstdint>")
+    # The same sentencepiece error as on Apple clang below (-1 as a unicode_script enum), which clang 17 and later report.
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:-Wno-enum-constexpr-conversion>")
   endif()
 else()
   add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-include;cstdint>")
