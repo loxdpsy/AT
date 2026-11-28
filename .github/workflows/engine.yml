@@ -141,6 +141,12 @@ jobs:
               sed -i '/CMAKE_STATIC_LINKER_FLAGS /s# /LTCG:incremental##' "$cmake_file"
               if grep -q 'CMAKE_STATIC_LINKER_FLAGS .*LTCG' "$cmake_file"; then echo "::error::$cmake_file still has /LTCG in its static linker flags"; exit 1; fi
             done
+            # sentencepiece's trainer uses -1 as a unicode_script enum value (a sentinel for "no script"). clang-cl in the
+            # runner's Visual Studio rejects that in a constant expression, and no -Wno- option is known to it. The enum has
+            # about 160 values and clang uses 0..255 for it, so 255 is in range, is not a script, and only ever gets compared.
+            trainer="$src/inference/marian-fork/src/3rd_party/sentencepiece/src/trainer_interface.cc"
+            sed -i 's#static_cast<unicode_script::ScriptType>(-1);#static_cast<unicode_script::ScriptType>(255);#' "$trainer"
+            grep -q 'static_cast<unicode_script::ScriptType>(255);' "$trainer" || { echo '::error::the sentencepiece sentinel was not patched'; exit 1; }
           fi
 
       - name: Set up Node
