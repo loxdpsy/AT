@@ -100,7 +100,15 @@ add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wno-template-id-cdtor>")
 
 # faiss (inside marian) uses uint8_t without including <cstdint>. Newer GCC (Ubuntu 24.04) does not include it
 # indirectly any more, so every C++ file gets it.
-add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-include;cstdint>")
+if(MSVC)
+  # clang-cl (the Windows ARM64 build) reads -include as an input file, so it takes the MSVC form. The MSVC compiler
+  # (x64) does not need the include, and it is not changed.
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/FIcstdint>")
+  endif()
+else()
+  add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-include;cstdint>")
+endif()
 
 if(APPLE)
   # zlib (inside marian) defines fdopen as a macro. The current macOS SDK declares fdopen in stdio.h, and the
