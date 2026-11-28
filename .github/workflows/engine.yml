@@ -135,11 +135,12 @@ jobs:
             marian_cmake="$src/inference/marian-fork/CMakeLists.txt"
             sed -i 's#add_compile_options(/flax-vector-conversions)#add_compile_options(/clang:-flax-vector-conversions=all)#' "$marian_cmake"
             grep -q 'add_compile_options(/clang:-flax-vector-conversions=all)' "$marian_cmake" || { echo '::error::the marian CMake flag was not patched'; exit 1; }
-            # marian's per-target warnings list has -Werror. clang-cl reports newer warnings there (sign comparison in
-            # fastopt.h and shape.h, spdlog's string and literal-operator uses), which are not errors on the other compilers
-            # the project builds with. Warnings stay visible in the log; they no longer stop the build.
-            sed -i 's/-Werror; -Wextra/-Wno-error; -Wextra/' "$marian_cmake"
-            grep -q -- '-Wno-error; -Wextra' "$marian_cmake" || { echo '::error::the marian -Werror was not changed'; exit 1; }
+            # marian's MSVC branch adds /WX (warnings as errors) to its per-target warnings list, and clang-cl reads /WX as
+            # -Werror. clang-cl then fails on newer warnings (sign comparison in fastopt.h and shape.h, spdlog's string and
+            # literal-operator uses), which are not errors with the compilers the project builds with. /WX is removed here
+            # for this build only: warnings stay visible in the log and do not stop the build.
+            sed -i 's#list(APPEND ALL_WARNINGS /WX; /W4;)#list(APPEND ALL_WARNINGS /W4;)#' "$marian_cmake"
+            grep -q 'list(APPEND ALL_WARNINGS /W4;)' "$marian_cmake" || { echo '::error::the marian /WX was not removed'; exit 1; }
             # Marian and bergamot add /LTCG:incremental to the static library linker flags under MSVC. clang-cl's archiver
             # (llvm-lib) does not accept it and reads it as a file, so the static library line loses that flag. The EXE
             # link flags keep it (link.exe accepts it).
