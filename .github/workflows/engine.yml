@@ -288,6 +288,28 @@ jobs:
           echo "lib=$lib" >> "$GITHUB_OUTPUT"
           echo "checker=$checker" >> "$GITHUB_OUTPUT"
 
+      # Windows ARM64 only, for diagnosis: the program runs with no arguments and with an empty folder. Its exit code
+      # shows whether it crashes at startup (before any model is read) or while it loads the pack. The results are
+      # kept as notice annotations, because the job log cannot be downloaded from the sandbox.
+      - name: Probe the program start (Windows arm64 only)
+        if: runner.os == 'Windows' && runner.arch == 'ARM64' && steps.find.outcome == 'success'
+        shell: bash
+        run: |
+          exe="${{ steps.find.outputs.path }}"
+          mkdir -p "$RUNNER_TEMP/empty-pack"
+          probe() {
+            local label="$1"; shift
+            set +e
+            out=$("$exe" "$@" 2>&1 < /dev/null)
+            code=$?
+            set -e
+            echo "probe $label: exit $code"
+            echo "$out" | tail -n 8
+            echo "::notice title=engine probe $label::exit $code: $(echo "$out" | tail -n 4 | tr '\r\n' '  ' | sed 's/%/%25/g' | cut -c1-500)"
+          }
+          probe "no-arguments"
+          probe "empty-folder" "$RUNNER_TEMP/empty-pack"
+
       - name: Translate English to French with the real language pack
         id: smoke
         # The output is kept for the job summary. The step still fails when the test fails (bash runs with pipefail).
