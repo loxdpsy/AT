@@ -157,6 +157,28 @@ jobs:
           if (-not (Test-Path "$bin\clang-cl.exe")) { throw "clang-cl was not installed" }
           Add-Content -Path $env:GITHUB_PATH -Value $bin
 
+      # Windows ARM64: clang-cl needs the MSVC headers and libraries, which Visual Studio's developer shell sets up
+      # (Launch-VsDevShell.ps1, for arm64). The variables it sets go to the rest of the job, and the new PATH entries too.
+      - name: Visual Studio developer environment (Windows arm64 only)
+        if: runner.os == 'Windows' && runner.arch == 'ARM64'
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -property installationPath
+          if (-not $vs) { throw "Visual Studio was not found" }
+          $script = Join-Path $vs "Common7\Tools\Launch-VsDevShell.ps1"
+          if (-not (Test-Path $script)) { throw "Launch-VsDevShell.ps1 was not found in $vs" }
+          $before = $env:PATH -split ';'
+          & $script -Arch arm64 -HostArch arm64 -SkipAutomaticLocation | Out-Null
+          if (-not $env:INCLUDE -or -not $env:LIB) { throw "the developer environment did not set INCLUDE and LIB" }
+          foreach ($p in ($env:PATH -split ';')) {
+            if ($p -and -not ($before -contains $p)) { Add-Content -Path $env:GITHUB_PATH -Value $p }
+          }
+          foreach ($name in 'INCLUDE', 'LIB', 'LIBPATH', 'VCINSTALLDIR', 'VCToolsInstallDir', 'VCToolsVersion', 'VSINSTALLDIR', 'WindowsSdkDir', 'WindowsSDKVersion', 'UCRTVersion', 'UniversalCRTSdkDir') {
+            $value = [Environment]::GetEnvironmentVariable($name)
+            if ($value) { Add-Content -Path $env:GITHUB_ENV -Value "$name=$value" }
+          }
+
       # ARM64 Linux builds with clang 18 (preinstalled on the runner image). Marian's NEON code is checked with clang here;
       # GCC was not retried after the ARM definitions were fixed (see tools/atlas-engine/CMakeLists.txt).
       - name: Configure
