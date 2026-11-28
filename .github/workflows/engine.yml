@@ -326,6 +326,27 @@ jobs:
             stack=$(grep -E '!|Access violation|ExceptionAddress|exception|^[ 0-9a-f`]+ ' "$RUNNER_TEMP/cdb.log" | head -n 30 | cut -c1-170 | sed 's/%/%25/g; s/\r//g' | awk 'BEGIN{ORS="%0A"}{print}') || true
             echo "$stack" | sed 's/%0A/\n/g' | head -n 40
             echo "::notice title=engine crash stack (cdb)::${stack:-no stack lines found}"
+            # Names for the addresses: the map file (linker /MAP) lists each public symbol with its address. The frame
+            # offsets are from the image base, so each one is added to the preferred load address, and the last symbol at or
+            # below it is the function.
+            map=$(find build/engine -name 'atlas-engine*.map' | head -n 1 || true)
+            if [ -n "$map" ]; then
+              pref=$(grep -m1 'Preferred load address is' "$map" | awk '{print $NF}')
+              grep -E '^ [0-9a-f]{4}:[0-9a-f]{8} ' "$map" | awk '{print $3, $2}' | sort > "$RUNNER_TEMP/publics.txt"
+              names=""
+              for off in $(grep -o 'atlas_engine+0x[0-9a-f]*' "$RUNNER_TEMP/cdb.log" | sed 's/.*+//' | head -n 12); do
+                target=$(( 0x$pref + off )); best="(no symbol)"
+                while read -r va name; do
+                  a=$(( 0x$va ))
+                  if [ "$a" -le "$target" ]; then best="$name +$(( target - a ))"; else break; fi
+                done < "$RUNNER_TEMP/publics.txt"
+                names="$names$off: ${best:0:150}%0A"
+              done
+              echo "$names" | sed 's/%0A/\n/g'
+              echo "::notice title=engine crash functions::${names:-none}"
+            else
+              echo "::notice title=engine crash functions::no map file"
+            fi
           fi
 
       - name: Translate English to French with the real language pack
