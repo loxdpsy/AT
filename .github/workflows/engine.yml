@@ -134,6 +134,13 @@ jobs:
             marian_cmake="$src/inference/marian-fork/CMakeLists.txt"
             sed -i 's#add_compile_options(/flax-vector-conversions)#add_compile_options(-flax-vector-conversions)#' "$marian_cmake"
             grep -q 'add_compile_options(-flax-vector-conversions)' "$marian_cmake" || { echo '::error::the marian CMake flag was not patched'; exit 1; }
+            # Marian and bergamot add /LTCG:incremental to the static library linker flags under MSVC. clang-cl's archiver
+            # (llvm-lib) does not accept it and reads it as a file, so the static library line loses that flag. The EXE
+            # link flags keep it (link.exe accepts it).
+            for cmake_file in "$src/inference/CMakeLists.txt" "$marian_cmake"; do
+              sed -i '/CMAKE_STATIC_LINKER_FLAGS /s# /LTCG:incremental##' "$cmake_file"
+              if grep -q 'CMAKE_STATIC_LINKER_FLAGS .*LTCG' "$cmake_file"; then echo "::error::$cmake_file still has /LTCG in its static linker flags"; exit 1; fi
+            done
           fi
 
       - name: Set up Node
