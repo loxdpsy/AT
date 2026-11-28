@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Загрузка списка пакетов...",
  "Try again": "Повторить",
  "Open the packs folder": "Открыть папку пакетов",
- "Installed only": "Только установленные",
  "Install many packs": "Установить несколько пакетов",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Выберите язык перевода и установите все его пакеты сразу. Каждый пакет проверяется до сохранения.",
  "Translate to": "Перевести на",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} МБ",
  "About {} seconds left": "Осталось примерно {} с",
  "About {} minutes left": "Осталось примерно {} мин",
- "Ready to install.": "Готово к установке."
+ "Ready to install.": "Готово к установке.",
+ "All": "Все",
+ "Cards": "Карточки",
+ "Table": "Таблица",
+ "Installed first": "Сначала установленные",
+ "Not installed": "Не установлены",
+ "Sort by": "Сортировать по",
+ "Size": "Размер",
+ "Status": "Статус"
 }

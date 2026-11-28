@@ -41,7 +41,6 @@
  "Loading the list of packs...": "প্যাকের তালিকা লোড হচ্ছে...",
  "Try again": "আবার চেষ্টা করুন",
  "Open the packs folder": "প্যাক ফোল্ডার খুলুন",
- "Installed only": "শুধু ইনস্টল করা",
  "Install many packs": "অনেক প্যাক ইনস্টল করুন",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "যে ভাষায় অনুবাদ করবেন সেটি বেছে নিন, তারপর তার সব প্যাক একসাথে ইনস্টল করুন। প্রতিটি প্যাক সংরক্ষণের আগে যাচাই করা হয়।",
  "Translate to": "অনুবাদ করুন",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "আনুমানিক {} সেকেন্ড বাকি",
  "About {} minutes left": "আনুমানিক {} মিনিট বাকি",
- "Ready to install.": "ইনস্টল করার জন্য প্রস্তুত।"
+ "Ready to install.": "ইনস্টল করার জন্য প্রস্তুত।",
+ "All": "সব",
+ "Cards": "কার্ড",
+ "Table": "টেবিল",
+ "Installed first": "ইনস্টল করা আগে",
+ "Not installed": "ইনস্টল করা নেই",
+ "Sort by": "সাজান",
+ "Size": "আকার",
+ "Status": "অবস্থা"
 }

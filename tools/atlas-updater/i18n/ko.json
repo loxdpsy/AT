@@ -41,7 +41,6 @@
  "Loading the list of packs...": "팩 목록을 불러오는 중...",
  "Try again": "다시 시도",
  "Open the packs folder": "팩 폴더 열기",
- "Installed only": "설치된 것만",
  "Install many packs": "여러 팩 설치",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "번역할 언어를 고른 다음 그 언어의 팩을 한꺼번에 설치하세요. 각 팩은 저장하기 전에 확인됩니다.",
  "Translate to": "다음으로 번역",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "약 {}초 남음",
  "About {} minutes left": "약 {}분 남음",
- "Ready to install.": "설치할 준비가 되었습니다."
+ "Ready to install.": "설치할 준비가 되었습니다.",
+ "All": "전체",
+ "Cards": "카드",
+ "Table": "표",
+ "Installed first": "설치됨 먼저",
+ "Not installed": "설치 안 됨",
+ "Sort by": "정렬 기준",
+ "Size": "크기",
+ "Status": "상태"
 }

@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Indlæser listen over pakker...",
  "Try again": "Prøv igen",
  "Open the packs folder": "Åbn pakkemappen",
- "Installed only": "Kun installerede",
  "Install many packs": "Installer flere pakker",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Vælg et sprog at oversætte til, og installer alle dets pakker på én gang. Hver pakke kontrolleres, før den gemmes.",
  "Translate to": "Oversæt til",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Cirka {} sekunder tilbage",
  "About {} minutes left": "Cirka {} minutter tilbage",
- "Ready to install.": "Klar til installation."
+ "Ready to install.": "Klar til installation.",
+ "All": "Alle",
+ "Cards": "Kort",
+ "Table": "Tabel",
+ "Installed first": "Installerede først",
+ "Not installed": "Ikke installeret",
+ "Sort by": "Sortér efter",
+ "Size": "Størrelse",
+ "Status": "Status"
 }

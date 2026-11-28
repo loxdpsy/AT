@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Carregant la llista de paquets...",
  "Try again": "Torna-ho a provar",
  "Open the packs folder": "Obre la carpeta de paquets",
- "Installed only": "Només les instal·lades",
  "Install many packs": "Instal·la molts paquets",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Tria un idioma de destinació i instal·la de cop tots els seus paquets. Cada paquet es verifica abans de desar-se.",
  "Translate to": "Tradueix a",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Queden uns {} segons",
  "About {} minutes left": "Queden uns {} minuts",
- "Ready to install.": "A punt per instal·lar."
+ "Ready to install.": "A punt per instal·lar.",
+ "All": "Tots",
+ "Cards": "Targetes",
+ "Table": "Taula",
+ "Installed first": "Instal·lats primer",
+ "Not installed": "No instal·lats",
+ "Sort by": "Ordena per",
+ "Size": "Mida",
+ "Status": "Estat"
 }

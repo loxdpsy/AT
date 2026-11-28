@@ -248,7 +248,8 @@ fn read_varint(bytes: &[u8]) -> Option<(usize, usize)> {
     None
 }
 
-type Plan = TypedRunnableModel<TypedModel>;
+// tract 0.23 names the runnable model without a type parameter, and returns it behind an Arc.
+type Plan = std::sync::Arc<TypedRunnableModel>;
 
 fn compile(path: &Path, shape: TVec<usize>) -> Result<Plan, String> {
     let model = tract_onnx::onnx()
@@ -269,6 +270,8 @@ fn run(plan: &Plan, data: &[f32], shape: &[usize]) -> Result<(Vec<usize>, Vec<f3
     let out = plan.run(tvec!(input.into())).map_err(|e| format!("recognition failed: {}", e))?;
     let first = &out[0];
     let values = first
+        .try_as_plain_ram()
+        .map_err(|e| format!("bad model output: {}", e))?
         .as_slice::<f32>()
         .map_err(|e| format!("bad model output: {}", e))?
         .to_vec();

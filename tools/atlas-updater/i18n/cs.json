@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Načítání seznamu balíčků...",
  "Try again": "Zkusit znovu",
  "Open the packs folder": "Otevřít složku balíčků",
- "Installed only": "Pouze nainstalované",
  "Install many packs": "Nainstalovat více balíčků",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Vyberte jazyk, do kterého chcete překládat, a nainstalujte všechny jeho balíčky najednou. Každý balíček se před uložením kontroluje.",
  "Translate to": "Překládat do",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Zbývá přibližně {} s",
  "About {} minutes left": "Zbývá přibližně {} min",
- "Ready to install.": "Připraveno k instalaci."
+ "Ready to install.": "Připraveno k instalaci.",
+ "All": "Vše",
+ "Cards": "Karty",
+ "Table": "Tabulka",
+ "Installed first": "Nejprve nainstalované",
+ "Not installed": "Neinstalované",
+ "Sort by": "Řadit podle",
+ "Size": "Velikost",
+ "Status": "Stav"
 }

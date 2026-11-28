@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Csomaglista betöltése...",
  "Try again": "Próbálja újra",
  "Open the packs folder": "Csomagmappa megnyitása",
- "Installed only": "Csak a telepítettek",
  "Install many packs": "Több csomag telepítése",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Válassza ki a célnyelvet, majd telepítse az összes csomagját egyszerre. Minden csomag mentés előtt ellenőrzésen megy át.",
  "Translate to": "Fordítás erre a nyelvre:",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Körülbelül {} másodperc van hátra",
  "About {} minutes left": "Körülbelül {} perc van hátra",
- "Ready to install.": "Készen áll a telepítésre."
+ "Ready to install.": "Készen áll a telepítésre.",
+ "All": "Mind",
+ "Cards": "Kártyák",
+ "Table": "Táblázat",
+ "Installed first": "Telepítettek elöl",
+ "Not installed": "Nincs telepítve",
+ "Sort by": "Rendezés",
+ "Size": "Méret",
+ "Status": "Állapot"
 }

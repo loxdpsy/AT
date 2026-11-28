@@ -41,7 +41,6 @@
  "Loading the list of packs...": "กำลังโหลดรายการแพ็ก...",
  "Try again": "ลองอีกครั้ง",
  "Open the packs folder": "เปิดโฟลเดอร์แพ็ก",
- "Installed only": "เฉพาะที่ติดตั้งแล้ว",
  "Install many packs": "ติดตั้งหลายแพ็ก",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "เลือกภาษาที่จะแปลเป็น แล้วติดตั้งแพ็กทั้งหมดของภาษานั้นพร้อมกัน แต่ละแพ็กจะถูกตรวจก่อนบันทึก",
  "Translate to": "แปลเป็น",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "เหลืออีกประมาณ {} วินาที",
  "About {} minutes left": "เหลืออีกประมาณ {} นาที",
- "Ready to install.": "พร้อมติดตั้ง"
+ "Ready to install.": "พร้อมติดตั้ง",
+ "All": "ทั้งหมด",
+ "Cards": "การ์ด",
+ "Table": "ตาราง",
+ "Installed first": "ที่ติดตั้งก่อน",
+ "Not installed": "ยังไม่ติดตั้ง",
+ "Sort by": "เรียงตาม",
+ "Size": "ขนาด",
+ "Status": "สถานะ"
 }

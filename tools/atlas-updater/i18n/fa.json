@@ -41,7 +41,6 @@
  "Loading the list of packs...": "در حال بارگذاری فهرست بسته‌ها...",
  "Try again": "دوباره امتحان کن",
  "Open the packs folder": "باز کردن پوشه بسته‌ها",
- "Installed only": "فقط نصب‌شده‌ها",
  "Install many packs": "نصب چند بسته",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "یک زبان مقصد انتخاب کنید و سپس همه بسته‌های آن را یک‌جا نصب کنید. هر بسته پیش از ذخیره بررسی می‌شود.",
  "Translate to": "ترجمه به",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "حدود {} ثانیه مانده",
  "About {} minutes left": "حدود {} دقیقه مانده",
- "Ready to install.": "آماده نصب."
+ "Ready to install.": "آماده نصب.",
+ "All": "همه",
+ "Cards": "کارت‌ها",
+ "Table": "جدول",
+ "Installed first": "نصب‌شده‌ها اول",
+ "Not installed": "نصب‌نشده",
+ "Sort by": "مرتب‌سازی بر اساس",
+ "Size": "اندازه",
+ "Status": "وضعیت"
 }

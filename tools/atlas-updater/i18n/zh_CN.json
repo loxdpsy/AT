@@ -41,7 +41,6 @@
  "Loading the list of packs...": "正在加载语言包列表…",
  "Try again": "重试",
  "Open the packs folder": "打开语言包文件夹",
- "Installed only": "仅显示已安装",
  "Install many packs": "批量安装语言包",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "选择要翻译到的语言，然后一次安装它的所有语言包。每个语言包在保存前都会进行校验。",
  "Translate to": "翻译为",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "约剩 {} 秒",
  "About {} minutes left": "约剩 {} 分钟",
- "Ready to install.": "准备好安装。"
+ "Ready to install.": "准备好安装。",
+ "All": "全部",
+ "Cards": "卡片",
+ "Table": "表格",
+ "Installed first": "已安装优先",
+ "Not installed": "未安装",
+ "Sort by": "排序",
+ "Size": "大小",
+ "Status": "状态"
 }

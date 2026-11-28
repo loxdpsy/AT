@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Učitavanje popisa paketa...",
  "Try again": "Pokušaj ponovno",
  "Open the packs folder": "Otvori mapu paketa",
- "Installed only": "Samo instalirani",
  "Install many packs": "Instaliraj više paketa",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Odaberite jezik na koji prevodite, pa instalirajte sve njegove pakete odjednom. Svaki paket se provjerava prije spremanja.",
  "Translate to": "Prevedi na",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Preostalo je oko {} sekundi",
  "About {} minutes left": "Preostalo je oko {} minuta",
- "Ready to install.": "Spremno za instalaciju."
+ "Ready to install.": "Spremno za instalaciju.",
+ "All": "Sve",
+ "Cards": "Kartice",
+ "Table": "Tablica",
+ "Installed first": "Prvo instalirani",
+ "Not installed": "Nije instalirano",
+ "Sort by": "Razvrstaj po",
+ "Size": "Veličina",
+ "Status": "Status"
 }

@@ -41,7 +41,6 @@
  "Loading the list of packs...": "正在載入套件清單...",
  "Try again": "再試一次",
  "Open the packs folder": "開啟套件資料夾",
- "Installed only": "僅顯示已安裝",
  "Install many packs": "安裝多個套件",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "選擇目標語言，然後一次安裝該語言的所有套件。每個套件在儲存前都會經過檢查。",
  "Translate to": "翻譯成",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "約剩 {} 秒",
  "About {} minutes left": "約剩 {} 分鐘",
- "Ready to install.": "準備好安裝。"
+ "Ready to install.": "準備好安裝。",
+ "All": "全部",
+ "Cards": "卡片",
+ "Table": "表格",
+ "Installed first": "已安裝優先",
+ "Not installed": "未安裝",
+ "Sort by": "排序",
+ "Size": "大小",
+ "Status": "狀態"
 }

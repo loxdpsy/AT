@@ -41,7 +41,6 @@
  "Loading the list of packs...": "पैक की सूची लोड हो रही है...",
  "Try again": "फिर से कोशिश करें",
  "Open the packs folder": "पैक फ़ोल्डर खोलें",
- "Installed only": "केवल इंस्टॉल किए गए",
  "Install many packs": "कई पैक इंस्टॉल करें",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "वह भाषा चुनें जिसमें अनुवाद करना है, फिर उसके सारे पैक एक साथ इंस्टॉल करें। हर पैक सहेजने से पहले जाँचा जाता है।",
  "Translate to": "इसमें अनुवाद करें",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "लगभग {} सेकंड बाकी",
  "About {} minutes left": "लगभग {} मिनट बाकी",
- "Ready to install.": "इंस्टॉल करने के लिए तैयार।"
+ "Ready to install.": "इंस्टॉल करने के लिए तैयार।",
+ "All": "सभी",
+ "Cards": "कार्ड",
+ "Table": "तालिका",
+ "Installed first": "इंस्टॉल किए हुए पहले",
+ "Not installed": "इंस्टॉल नहीं",
+ "Sort by": "क्रमबद्ध करें",
+ "Size": "आकार",
+ "Status": "स्थिति"
 }

@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Liste der Pakete wird geladen …",
  "Try again": "Erneut versuchen",
  "Open the packs folder": "Paketordner öffnen",
- "Installed only": "Nur installierte",
  "Install many packs": "Mehrere Pakete installieren",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Wählen Sie die Zielsprache und installieren Sie alle ihre Pakete auf einmal. Jedes Paket wird vor dem Speichern geprüft.",
  "Translate to": "Übersetzen in",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Noch etwa {} Sekunden",
  "About {} minutes left": "Noch etwa {} Minuten",
- "Ready to install.": "Bereit zur Installation."
+ "Ready to install.": "Bereit zur Installation.",
+ "All": "Alle",
+ "Cards": "Karten",
+ "Table": "Tabelle",
+ "Installed first": "Installierte zuerst",
+ "Not installed": "Nicht installiert",
+ "Sort by": "Sortieren nach",
+ "Size": "Größe",
+ "Status": "Status"
 }

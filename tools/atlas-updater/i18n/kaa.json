@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Paketler dizimi júklenip atır...",
  "Try again": "Qayta sınaw",
  "Open the packs folder": "Paketler papkasın ashıw",
- "Installed only": "Tek ornatılǵanlar",
  "Install many packs": "Kóp paket ornatıw",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Awdarıladı tilди tańlań, sonan soń onıń barlıq paketlerin birden ornatıń. Hár bir paket saqlanbas aldın tekseriledi.",
  "Translate to": "Awdarıw tili",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Shama menen {} sekund qaldı",
  "About {} minutes left": "Shama menen {} minut qaldı",
- "Ready to install.": "Ornatıwǵa tayar."
+ "Ready to install.": "Ornatıwǵa tayar.",
+ "All": "Barlıǵı",
+ "Cards": "Kartalar",
+ "Table": "Kesteler",
+ "Installed first": "Ornatılǵanlar aldın",
+ "Not installed": "Ornatılmaǵan",
+ "Sort by": "Tártipke salıw",
+ "Size": "Ólshemi",
+ "Status": "Jaǵdayı"
 }

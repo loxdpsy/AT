@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Ladataan pakettiluetteloa...",
  "Try again": "Yritä uudelleen",
  "Open the packs folder": "Avaa pakettikansio",
- "Installed only": "Vain asennetut",
  "Install many packs": "Asenna useita paketteja",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Valitse kohdekieli ja asenna kaikki sen paketit kerralla. Jokainen paketti tarkistetaan ennen tallennusta.",
  "Translate to": "Käännä kielelle",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Noin {} sekuntia jäljellä",
  "About {} minutes left": "Noin {} minuuttia jäljellä",
- "Ready to install.": "Valmis asennettavaksi."
+ "Ready to install.": "Valmis asennettavaksi.",
+ "All": "Kaikki",
+ "Cards": "Kortit",
+ "Table": "Taulukko",
+ "Installed first": "Asennetut ensin",
+ "Not installed": "Ei asennettu",
+ "Sort by": "Lajittele",
+ "Size": "Koko",
+ "Status": "Tila"
 }

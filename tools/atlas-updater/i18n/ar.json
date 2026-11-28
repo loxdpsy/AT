@@ -41,7 +41,6 @@
  "Loading the list of packs...": "جارٍ تحميل قائمة الحزم...",
  "Try again": "حاول مرة أخرى",
  "Open the packs folder": "فتح مجلد الحزم",
- "Installed only": "المثبّتة فقط",
  "Install many packs": "تثبيت حزم متعددة",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "اختر لغة الترجمة إليها، ثم ثبّت كل حزمها دفعة واحدة. يُتحقَّق من كل حزمة قبل حفظها.",
  "Translate to": "ترجمة إلى",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} ميغابايت",
  "About {} seconds left": "متبقي حوالي {} ثانية",
  "About {} minutes left": "متبقي حوالي {} دقيقة",
- "Ready to install.": "جاهز للتثبيت."
+ "Ready to install.": "جاهز للتثبيت.",
+ "All": "الكل",
+ "Cards": "بطاقات",
+ "Table": "جدول",
+ "Installed first": "المثبّتة أولاً",
+ "Not installed": "غير مثبتة",
+ "Sort by": "ترتيب حسب",
+ "Size": "الحجم",
+ "Status": "الحالة"
 }

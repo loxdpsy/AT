@@ -41,7 +41,6 @@
  "Loading the list of packs...": "بوغچىلار تىزىملىكى يۈكلىنىۋاتىدۇ...",
  "Try again": "قايتا سىناش",
  "Open the packs folder": "بوغچا قىسقۇچىنى ئېچىش",
- "Installed only": "پەقەت ئورنىتىلغانلار",
  "Install many packs": "كۆپ بوغچا ئورنىتىش",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "نىشان تىلنى تاللاڭ، ئاندىن ئۇنىڭ بارلىق بوغچىلىرىنى بىر قېتىمدا ئورنىتىڭ. ھەر بىر بوغچا ساقلىنىشتىن ئىلگىرى تەكشۈرۈلىدۇ.",
  "Translate to": "تەرجىمە قىلىش تىلى",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "تەخمىنەن {} سېكۇنت قالدى",
  "About {} minutes left": "تەخمىنەن {} مىنۇت قالدى",
- "Ready to install.": "ئورنىتىشقا تەييار."
+ "Ready to install.": "ئورنىتىشقا تەييار.",
+ "All": "ھەممىسى",
+ "Cards": "كارتا",
+ "Table": "جەدۋەل",
+ "Installed first": "ئورنىتىلغانلار ئالدىدا",
+ "Not installed": "ئورنىتىلمىغان",
+ "Sort by": "تەرتىپلەش",
+ "Size": "چوڭلۇقى",
+ "Status": "ھالىتى"
 }

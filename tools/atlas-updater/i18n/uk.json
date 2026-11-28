@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Завантаження списку пакетів...",
  "Try again": "Спробувати ще раз",
  "Open the packs folder": "Відкрити папку пакетів",
- "Installed only": "Лише встановлені",
  "Install many packs": "Встановити кілька пакетів",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Оберіть мову перекладу та встановіть усі її пакети разом. Кожен пакет перевіряється перед збереженням.",
  "Translate to": "Перекласти на",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} МБ",
  "About {} seconds left": "Залишилось близько {} с",
  "About {} minutes left": "Залишилось близько {} хв",
- "Ready to install.": "Готово до встановлення."
+ "Ready to install.": "Готово до встановлення.",
+ "All": "Усі",
+ "Cards": "Картки",
+ "Table": "Таблиця",
+ "Installed first": "Спочатку встановлені",
+ "Not installed": "Не встановлені",
+ "Sort by": "Сортувати за",
+ "Size": "Розмір",
+ "Status": "Статус"
 }

@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Laai lys van pakkette...",
  "Try again": "Probeer weer",
  "Open the packs folder": "Maak die pakkettevouer oop",
- "Installed only": "Net geïnstalleerde",
  "Install many packs": "Installeer baie pakkette",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Kies 'n taal om na te vertaal, en installeer al sy pakkette op een slag. Elke pakket word nagegaan voordat dit gestoor word.",
  "Translate to": "Vertaal na",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Ongeveer {} sekondes oor",
  "About {} minutes left": "Ongeveer {} minute oor",
- "Ready to install.": "Gereed om te installeer."
+ "Ready to install.": "Gereed om te installeer.",
+ "All": "Alles",
+ "Cards": "Kaarte",
+ "Table": "Tabel",
+ "Installed first": "Geïnstalleer eerste",
+ "Not installed": "Nie geïnstalleer",
+ "Sort by": "Sorteer volgens",
+ "Size": "Grootte",
+ "Status": "Status"
 }

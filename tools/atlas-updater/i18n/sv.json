@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Läser in listan över paket...",
  "Try again": "Försök igen",
  "Open the packs folder": "Öppna paketmappen",
- "Installed only": "Endast installerade",
  "Install many packs": "Installera många paket",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Välj målspråk och installera alla dess paket på en gång. Varje paket kontrolleras innan det sparas.",
  "Translate to": "Översätt till",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Cirka {} sekunder kvar",
  "About {} minutes left": "Cirka {} minuter kvar",
- "Ready to install.": "Redo att installera."
+ "Ready to install.": "Redo att installera.",
+ "All": "Alla",
+ "Cards": "Kort",
+ "Table": "Tabell",
+ "Installed first": "Installerade först",
+ "Not installed": "Ej installerade",
+ "Sort by": "Sortera efter",
+ "Size": "Storlek",
+ "Status": "Status"
 }

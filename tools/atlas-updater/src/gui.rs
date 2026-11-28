@@ -50,6 +50,22 @@ const DARK_BORDER: Color32 = Color32::from_rgb(0x23, 0x29, 0x35);
 const DARK_SIDEBAR: Color32 = Color32::from_rgb(0x0e, 0x11, 0x17);
 const DARK_INSET: Color32 = Color32::from_rgb(0x19, 0x1d, 0x26);
 
+/// The filter of the language pack list.
+#[derive(Clone, Copy, PartialEq)]
+enum PackFilter {
+    All,
+    Installed,
+    NotInstalled,
+}
+
+/// The order of the language pack list.
+#[derive(Clone, Copy, PartialEq)]
+enum PackSort {
+    Installed,
+    Language,
+    Size,
+}
+
 #[derive(Clone, Copy, PartialEq)]
 enum Tab {
     Extension,
@@ -136,7 +152,11 @@ pub struct Helper {
     // The packs installed on disk, read once and cleared after each install or removal.
     installed_pairs: Option<HashSet<String>>,
     pack_search: String,
-    installed_only: bool,
+    /// Which packs the list shows: all, installed or not installed.
+    pack_filter: PackFilter,
+    pack_sort: PackSort,
+    /// True for the table view, false for the cards.
+    pack_table: bool,
     /// The language chosen in "Install many packs" ("Translate to").
     pack_target: Option<String>,
     /// Packs waiting for the user to confirm a batch install (indices into the catalogue).
@@ -260,7 +280,9 @@ pub fn run(show_window: bool) -> Result<(), String> {
                 catalogue_asked: false,
                 installed_pairs: None,
                 pack_search: String::new(),
-                installed_only: false,
+                pack_filter: PackFilter::All,
+                pack_sort: PackSort::Installed,
+                pack_table: false,
                 pack_target: None,
                 confirm_install: None,
                 voices: None,
@@ -984,15 +1006,6 @@ impl Helper {
                 });
                 ui.add_space(10.0);
 
-                ui.horizontal(|ui| {
-                    ui.add(
-                        egui::TextEdit::singleline(&mut self.pack_search)
-                            .hint_text("Search a language, for example German or de")
-                            .desired_width(340.0),
-                    );
-                    ui.checkbox(&mut self.installed_only, tr("Installed only"));
-                });
-
                 // Install many packs: every pack into one language ("Translate to French"), or every pack at once.
                 let mut targets: Vec<String> = catalogue.packs.iter().map(|p| p.to.clone()).collect();
                 targets.sort_by(|a, b| packs::language_name(a).cmp(packs::language_name(b)));
@@ -1031,47 +1044,118 @@ impl Helper {
                 });
                 ui.add_space(10.0);
 
-                // The list: installed packs first, then by language name. The search and the filter narrow it.
+                // The list: a filter (all, installed, not installed), a search, a sort order and a view (table or cards).
                 let search = self.pack_search.clone();
-                let installed_only = self.installed_only;
+                let filter = self.pack_filter;
+                let sort = self.pack_sort;
+                let table = self.pack_table;
+                let accent = ui.visuals().selection.bg_fill;
+                let total = catalogue.packs.len();
+                let installed_count = installed_packs.len();
+                ui.horizontal_wrapped(|ui| {
+                    segment(ui, &mut self.pack_filter, PackFilter::All, &format!("{} {}", tr("All"), total));
+                    segment(ui, &mut self.pack_filter, PackFilter::Installed, &format!("{} {}", tr("Installed"), installed_count));
+                    segment(ui, &mut self.pack_filter, PackFilter::NotInstalled, &format!("{} {}", tr("Not installed"), total - installed_count));
+                });
+                ui.horizontal_wrapped(|ui| {
+                    ui.add(
+                        egui::TextEdit::singleline(&mut self.pack_search)
+                            .hint_text("Search a language, for example German or de")
+                            .desired_width(300.0),
+                    );
+                    ui.label(RichText::new(tr("Sort by")).color(muted(ui)).small());
+                    egui::ComboBox::from_id_salt("pack_sort").selected_text(sort_label(sort)).show_ui(ui, |ui| {
+                        for (value, label) in [(PackSort::Installed, tr("Installed first")), (PackSort::Language, tr("Language")), (PackSort::Size, tr("Size"))] {
+                            if ui.selectable_label(sort == value, label).clicked() {
+                                self.pack_sort = value;
+                            }
+                        }
+                    });
+                    segment(ui, &mut self.pack_table, false, &tr("Cards"));
+                    segment(ui, &mut self.pack_table, true, &tr("Table"));
+                });
                 let mut shown: Vec<usize> = (0..catalogue.packs.len())
                     .filter(|&i| {
                         let pack = &catalogue.packs[i];
-                        packs::matches(pack, &search) && (!installed_only || installed.contains(&pack.pair))
+                        let is_installed = installed.contains(&pack.pair);
+                        packs::matches(pack, &search)
+                            && match filter {
+                                PackFilter::All => true,
+                                PackFilter::Installed => is_installed,
+                                PackFilter::NotInstalled => !is_installed,
+                            }
                     })
                     .collect();
                 shown.sort_by(|&a, &b| {
                     let (pa, pb) = (&catalogue.packs[a], &catalogue.packs[b]);
-                    installed
-                        .contains(&pb.pair)
-                        .cmp(&installed.contains(&pa.pair))
-                        .then_with(|| packs::language_name(&pa.from).cmp(packs::language_name(&pb.from)))
-                        .then_with(|| packs::language_name(&pa.to).cmp(packs::language_name(&pb.to)))
+                    let by_name = || {
+                        packs::language_name(&pa.from)
+                            .cmp(packs::language_name(&pb.from))
+                            .then_with(|| packs::language_name(&pa.to).cmp(packs::language_name(&pb.to)))
+                    };
+                    match sort {
+                        PackSort::Installed => installed.contains(&pb.pair).cmp(&installed.contains(&pa.pair)).then_with(by_name),
+                        PackSort::Language => by_name(),
+                        PackSort::Size => pa.bytes.cmp(&pb.bytes).then_with(by_name),
+                    }
                 });
                 ui.add_space(4.0);
-                ui.label(RichText::new(trf!("Showing {} of {} packs.", shown.len(), catalogue.packs.len())).color(muted(ui)));
+                ui.label(RichText::new(trf!("Showing {} of {} packs.", shown.len(), total)).color(muted(ui)));
                 if shown.is_empty() {
                     ui.label(RichText::new(trf!("No language matches \"{}\".", self.pack_search.trim())).color(muted(ui)));
                 }
                 ui.add_space(4.0);
-                card(ui, |ui| {
-                    egui::Grid::new("language_packs")
-                        .num_columns(3)
-                        .striped(true)
-                        .spacing([18.0, 8.0])
-                        .min_col_width(170.0)
-                        .show(ui, |ui| {
-                            for &index in &shown {
-                                let pack = &catalogue.packs[index];
-                                let is_installed = installed.contains(&pack.pair);
-                                ui.vertical(|ui| {
+                if table {
+                    card(ui, |ui| {
+                        egui::Grid::new("language_packs")
+                            .num_columns(3)
+                            .striped(true)
+                            .spacing([18.0, 8.0])
+                            .min_col_width(170.0)
+                            .show(ui, |ui| {
+                                ui.label(RichText::new(tr("Language")).color(muted(ui)).small());
+                                ui.label(RichText::new(tr("Size")).color(muted(ui)).small());
+                                ui.label(RichText::new(tr("Status")).color(muted(ui)).small());
+                                ui.end_row();
+                                for &index in &shown {
+                                    let pack = &catalogue.packs[index];
+                                    let is_installed = installed.contains(&pack.pair);
+                                    ui.vertical(|ui| {
+                                        ui.label(RichText::new(format!("{} to {}", packs::language_name(&pack.from), packs::language_name(&pack.to))).strong());
+                                        ui.label(RichText::new(format!("{} to {}", pack.from, pack.to)).color(muted(ui)).small());
+                                    });
+                                    ui.label(RichText::new(size_text(pack)).color(muted(ui)));
+                                    ui.horizontal(|ui| {
+                                        if is_installed {
+                                            ui.label(RichText::new(tr("installed")).color(GREEN));
+                                            if ui.add_enabled(idle, egui::Button::new(tr("Remove"))).clicked() {
+                                                actions.push(Action::RemovePack(index));
+                                            }
+                                        } else if ui.add_enabled(idle, egui::Button::new(tr("Install"))).clicked() {
+                                            actions.push(Action::InstallPack(index));
+                                        }
+                                    });
+                                    ui.end_row();
+                                }
+                            });
+                    });
+                } else {
+                    // Cards: two columns, each pack in its own card with its number, as in the launcher's grid.
+                    ui.columns(2, |cols| {
+                        for (n, &index) in shown.iter().enumerate() {
+                            let pack = &catalogue.packs[index];
+                            let is_installed = installed.contains(&pack.pair);
+                            let col = &mut cols[n % 2];
+                            card(col, |ui| {
+                                row(ui, self.rtl, |ui| {
+                                    badge(ui, &format!("{:02}", n + 1), accent);
                                     ui.label(RichText::new(format!("{} to {}", packs::language_name(&pack.from), packs::language_name(&pack.to))).strong());
-                                    ui.label(RichText::new(format!("{} to {}", pack.from, pack.to)).color(muted(ui)).small());
                                 });
-                                ui.label(RichText::new(size_text(pack)).color(muted(ui)));
-                                ui.horizontal(|ui| {
+                                ui.label(RichText::new(format!("{} to {} \u{b7} {}", pack.from, pack.to, size_text(pack))).color(muted(ui)).small());
+                                ui.add_space(8.0);
+                                row(ui, self.rtl, |ui| {
                                     if is_installed {
-                                        ui.label(RichText::new(tr("installed")).color(GREEN));
+                                        pill(ui, &tr("installed"), GREEN);
                                         if ui.add_enabled(idle, egui::Button::new(tr("Remove"))).clicked() {
                                             actions.push(Action::RemovePack(index));
                                         }
@@ -1079,10 +1163,11 @@ impl Helper {
                                         actions.push(Action::InstallPack(index));
                                     }
                                 });
-                                ui.end_row();
-                            }
-                        });
-                });
+                            });
+                            col.add_space(8.0);
+                        }
+                    });
+                }
             }
         }
         if retry {
@@ -2158,6 +2243,31 @@ fn nav_tab(ui: &mut egui::Ui, current: &mut Tab, tab: Tab, label: &str) {
         .min_size(egui::vec2(0.0, 30.0));
     if ui.add(button).clicked() {
         *current = tab;
+    }
+}
+
+/// One choice of a segmented control: a rounded pill, solid when it is the chosen one.
+fn segment<T: Copy + PartialEq>(ui: &mut egui::Ui, current: &mut T, value: T, label: &str) {
+    let dark = ui.visuals().dark_mode;
+    let selected = *current == value;
+    let solid = if dark { Color32::WHITE } else { Color32::from_rgb(0x0e, 0x11, 0x17) };
+    let on_solid = if dark { Color32::from_rgb(0x0e, 0x11, 0x17) } else { Color32::WHITE };
+    let (fill, text) = if selected { (solid, on_solid) } else { (Color32::TRANSPARENT, muted(ui)) };
+    let button = egui::Button::new(RichText::new(label).small().strong().color(text))
+        .fill(fill)
+        .corner_radius(egui::CornerRadius::same(255))
+        .min_size(egui::vec2(0.0, 28.0));
+    if ui.add(button).clicked() {
+        *current = value;
+    }
+}
+
+/// The name of the sort order in the sort menu.
+fn sort_label(sort: PackSort) -> String {
+    match sort {
+        PackSort::Installed => tr("Installed first"),
+        PackSort::Language => tr("Language"),
+        PackSort::Size => tr("Size"),
     }
 }
 

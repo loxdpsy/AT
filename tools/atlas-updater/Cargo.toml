@@ -20,8 +20,9 @@ bzip2 = "0.5"
 tar = "0.4"
 # Reads the text of a page picture (PNG or JPEG) for offline OCR. Pure Rust, no native library.
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
-# Runs the PP-OCRv4 text models (ONNX) in pure Rust. The helper needs no native inference library.
-tract-onnx = "0.21"
+# Runs the PP-OCRv4 text models (ONNX) in pure Rust. The helper needs no native inference library. Version 0.23 fixes the
+# Windows arm64 build (tract 0.21 does not link its arm64 kernels with MSVC). The transformers operators are left out.
+tract-onnx = { version = "0.23", default-features = false }
 # The second text recognition engine (ocrs, MIT or Apache-2.0), in pure Rust. Its models are the .rten files, so the
 # rten_format feature is on and the ONNX format is left out. rten is named directly because the engine takes its models.
 ocrs = { version = "0.14", default-features = false, features = ["rten"] }

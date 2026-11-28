@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Se încarcă lista de pachete...",
  "Try again": "Încearcă din nou",
  "Open the packs folder": "Deschide folderul pachetelor",
- "Installed only": "Doar cele instalate",
  "Install many packs": "Instalează mai multe pachete",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Alegeți limba în care traduceți, apoi instalați toate pachetele ei deodată. Fiecare pachet este verificat înainte de salvare.",
  "Translate to": "Traduce în",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Mai sunt aproximativ {} secunde",
  "About {} minutes left": "Mai sunt aproximativ {} minute",
- "Ready to install.": "Gata de instalare."
+ "Ready to install.": "Gata de instalare.",
+ "All": "Toate",
+ "Cards": "Carduri",
+ "Table": "Tabel",
+ "Installed first": "Instalate primele",
+ "Not installed": "Neinstalate",
+ "Sort by": "Sortare după",
+ "Size": "Dimensiune",
+ "Status": "Stare"
 }

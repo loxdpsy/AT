@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Đang tải danh sách gói...",
  "Try again": "Thử lại",
  "Open the packs folder": "Mở thư mục gói",
- "Installed only": "Chỉ đã cài đặt",
  "Install many packs": "Cài nhiều gói",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Chọn ngôn ngữ muốn dịch sang, rồi cài tất cả gói của ngôn ngữ đó cùng lúc. Mỗi gói được kiểm tra trước khi lưu.",
  "Translate to": "Dịch sang",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Còn khoảng {} giây",
  "About {} minutes left": "Còn khoảng {} phút",
- "Ready to install.": "Sẵn sàng cài đặt."
+ "Ready to install.": "Sẵn sàng cài đặt.",
+ "All": "Tất cả",
+ "Cards": "Thẻ",
+ "Table": "Bảng",
+ "Installed first": "Đã cài trước",
+ "Not installed": "Chưa cài",
+ "Sort by": "Sắp xếp theo",
+ "Size": "Kích thước",
+ "Status": "Trạng thái"
 }

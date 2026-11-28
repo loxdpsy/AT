@@ -41,7 +41,6 @@
  "Loading the list of packs...": "טוען את רשימת החבילות...",
  "Try again": "נסה שוב",
  "Open the packs folder": "פתח את תיקיית החבילות",
- "Installed only": "מותקנות בלבד",
  "Install many packs": "התקן חבילות רבות",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "בחר שפת יעד, ואז התקן את כל החבילות שלה בבת אחת. כל חבילה נבדקת לפני ששומרים אותה.",
  "Translate to": "תרגם ל-",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "נותרו כ-{} שניות",
  "About {} minutes left": "נותרו כ-{} דקות",
- "Ready to install.": "מוכן להתקנה."
+ "Ready to install.": "מוכן להתקנה.",
+ "All": "הכול",
+ "Cards": "כרטיסים",
+ "Table": "טבלה",
+ "Installed first": "מותקנים קודם",
+ "Not installed": "לא מותקנים",
+ "Sort by": "מיון לפי",
+ "Size": "גודל",
+ "Status": "מצב"
 }

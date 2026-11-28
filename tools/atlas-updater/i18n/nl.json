@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Lijst met pakketten laden...",
  "Try again": "Opnieuw proberen",
  "Open the packs folder": "Pakketmap openen",
- "Installed only": "Alleen geïnstalleerde",
  "Install many packs": "Meerdere pakketten installeren",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Kies een doeltaal en installeer alle pakketten ervan tegelijk. Elk pakket wordt gecontroleerd voordat het wordt opgeslagen.",
  "Translate to": "Vertalen naar",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Nog ongeveer {} seconden",
  "About {} minutes left": "Nog ongeveer {} minuten",
- "Ready to install.": "Klaar om te installeren."
+ "Ready to install.": "Klaar om te installeren.",
+ "All": "Alle",
+ "Cards": "Kaarten",
+ "Table": "Tabel",
+ "Installed first": "Geïnstalleerde eerst",
+ "Not installed": "Niet geïnstalleerd",
+ "Sort by": "Sorteren op",
+ "Size": "Grootte",
+ "Status": "Status"
 }

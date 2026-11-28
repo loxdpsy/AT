@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Hleð lista yfir pakka...",
  "Try again": "Reyndu aftur",
  "Open the packs folder": "Opna pakkamöppuna",
- "Installed only": "Aðeins uppsettir",
  "Install many packs": "Setja upp marga pakka",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Veldu tungumálið sem á að þýða á og settu upp alla pakka þess í einu. Hver pakki er athugaður áður en hann er vistaður.",
  "Translate to": "Þýða yfir á",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Um {} sekúndur eftir",
  "About {} minutes left": "Um {} mínútur eftir",
- "Ready to install.": "Tilbúið til uppsetningar."
+ "Ready to install.": "Tilbúið til uppsetningar.",
+ "All": "Allt",
+ "Cards": "Spjöld",
+ "Table": "Tafla",
+ "Installed first": "Uppsett fyrst",
+ "Not installed": "Ekki uppsett",
+ "Sort by": "Raða eftir",
+ "Size": "Stærð",
+ "Status": "Staða"
 }

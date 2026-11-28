@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Paket listesi yükleniyor...",
  "Try again": "Tekrar dene",
  "Open the packs folder": "Paket klasörünü aç",
- "Installed only": "Yalnızca kurulular",
  "Install many packs": "Birçok paketi kur",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Çevrileceği dili seçin, sonra o dilin tüm paketlerini tek seferde kurun. Her paket kaydedilmeden önce denetlenir.",
  "Translate to": "Şuna çevir",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Yaklaşık {} saniye kaldı",
  "About {} minutes left": "Yaklaşık {} dakika kaldı",
- "Ready to install.": "Yüklemeye hazır."
+ "Ready to install.": "Yüklemeye hazır.",
+ "All": "Tümü",
+ "Cards": "Kartlar",
+ "Table": "Tablo",
+ "Installed first": "Önce kurulu olanlar",
+ "Not installed": "Kurulu değil",
+ "Sort by": "Sırala",
+ "Size": "Boyut",
+ "Status": "Durum"
 }

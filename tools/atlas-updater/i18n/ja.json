@@ -41,7 +41,6 @@
  "Loading the list of packs...": "パックの一覧を読み込んでいます...",
  "Try again": "もう一度試す",
  "Open the packs folder": "パックのフォルダーを開く",
- "Installed only": "インストール済みのみ",
  "Install many packs": "複数のパックをインストール",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "翻訳先の言語を選び、その言語のパックをまとめてインストールします。各パックは保存前に確認されます。",
  "Translate to": "翻訳先",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "残り約{}秒",
  "About {} minutes left": "残り約{}分",
- "Ready to install.": "インストールの準備ができました。"
+ "Ready to install.": "インストールの準備ができました。",
+ "All": "すべて",
+ "Cards": "カード",
+ "Table": "表",
+ "Installed first": "インストール済みを先頭に",
+ "Not installed": "未インストール",
+ "Sort by": "並べ替え",
+ "Size": "サイズ",
+ "Status": "状態"
 }

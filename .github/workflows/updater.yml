@@ -38,8 +38,9 @@ jobs:
             artifact: atlas-updater-macos-intel
           # The arm64 runners are free in public repositories. This build checks that the helper compiles and passes its
           # tests on Linux arm64. The release does not ship it yet: the offline engine has no arm64 build (see the README).
-          # Windows arm64 is not here: tract-linalg (the OCR runtime) does not link its arm64 kernels with the MSVC
-          # toolchain on the windows-11-arm runner. Add it back once that build works.
+          - os: windows-11-arm
+            binary: atlas-updater.exe
+            artifact: atlas-updater-windows-arm64
           - os: ubuntu-24.04-arm
             binary: atlas-updater
             artifact: atlas-updater-linux-arm64

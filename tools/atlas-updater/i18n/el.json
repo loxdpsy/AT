@@ -41,7 +41,6 @@
  "Loading the list of packs...": "Φόρτωση της λίστας πακέτων...",
  "Try again": "Δοκιμάστε ξανά",
  "Open the packs folder": "Άνοιγμα του φακέλου πακέτων",
- "Installed only": "Μόνο τα εγκατεστημένα",
  "Install many packs": "Εγκατάσταση πολλών πακέτων",
  "Choose a language to translate to, then install all of its packs at once. Each pack is checked before it is saved.": "Επιλέξτε τη γλώσσα μετάφρασης και εγκαταστήστε όλα τα πακέτα της ταυτόχρονα. Κάθε πακέτο ελέγχεται πριν αποθηκευτεί.",
  "Translate to": "Μετάφραση σε",
@@ -179,5 +178,13 @@
  "{} of {} MB": "{} / {} MB",
  "About {} seconds left": "Απομένουν περίπου {} δευτερόλεπτα",
  "About {} minutes left": "Απομένουν περίπου {} λεπτά",
- "Ready to install.": "Έτοιμο για εγκατάσταση."
+ "Ready to install.": "Έτοιμο για εγκατάσταση.",
+ "All": "Όλα",
+ "Cards": "Κάρτες",
+ "Table": "Πίνακας",
+ "Installed first": "Πρώτα τα εγκατεστημένα",
+ "Not installed": "Μη εγκατεστημένα",
+ "Sort by": "Ταξινόμηση κατά",
+ "Size": "Μέγεθος",
+ "Status": "Κατάσταση"
 }
