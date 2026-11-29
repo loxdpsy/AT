@@ -84,7 +84,7 @@ var TwpLangPicker = (function () {
       item.setAttribute("aria-pressed", String(code === current));
       const mark = document.createElement("span");
       mark.className = "langMark";
-      mark.textContent = code === current ? "\u2713" : "";
+      mark.innerHTML = code === current ? TwpIcons.svg("check") : "";
       const label = document.createElement("span");
       label.textContent = nameOf(code);
       item.append(mark, label);

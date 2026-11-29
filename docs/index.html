@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Atlas Translation: translate text, pages and PDFs on your computer</title>
-  <meta name="description" content="Atlas Translation translates text, web pages and PDF files, free and open source. Offline translation runs on your own computer through the Atlas Helper.">
+  <title>Atlas Translation: translate text, web pages and PDFs in your browser</title>
+  <meta name="description" content="Atlas Translation translates text, web pages and PDFs. Use online services, or translate offline on your computer with the Atlas Helper.">
   <meta property="og:title" content="Atlas Translation">
-  <meta property="og:description" content="Translate text, web pages and PDF files on your own computer. Free and open source.">
+  <meta property="og:description" content="Translate text, web pages and PDF files in your browser. Open source, with offline translation through the Atlas Helper.">
   <meta property="og:url" content="https://loxdpsy.github.io/AT/">
   <meta property="og:image" content="https://loxdpsy.github.io/AT/assets/atlas-demo-poster.png">
   <link rel="canonical" href="https://loxdpsy.github.io/AT/">
@@ -60,7 +60,7 @@
     .btn.primary { background: var(--blue); color: var(--blue-ink); box-shadow: 0 8px 26px var(--glow); }
     .btn:hover { transform: translateY(-1px); }
 
-    /* Film */
+    /* Demo */
     .film { padding: 8px 0 72px; }
     .film-frame {
       border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: var(--card);
@@ -78,7 +78,8 @@
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
     .card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.35); }
-    .icon { font-size: 26px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: var(--soft); margin-bottom: 14px; }
+    .icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: var(--soft); color: var(--blue); margin-bottom: 14px; }
+    .icon svg { width: 24px; height: 24px; }
     .card h3 { margin: 0 0 8px; font-size: 19px; }
     .card p { margin: 0; color: var(--muted); font-size: 15px; }
     .soon { display: inline-block; margin-top: 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); border: 1px dashed var(--line); border-radius: 999px; padding: 3px 10px; }
@@ -87,7 +88,7 @@
     .shot { padding: 88px 0 24px; }
     .shot img { display: block; width: 100%; height: auto; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.4); }
 
-    /* Install and privacy */
+    /* Install */
     .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
     @media (max-width: 760px) { .split { grid-template-columns: 1fr; } .nav-links a.hide-small { display: none; } }
     .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 26px; }
@@ -116,12 +117,12 @@
 
   <header class="hero" id="top">
     <div class="wrap">
-      <span class="eyebrow">Free and open source</span>
-      <h1>Translate on your own computer</h1>
-      <p class="lead">Text, web pages and PDF files, in your browser. Translate as you type, read a PDF offline, and keep the history on your computer.</p>
+      <span class="eyebrow">Open source, MPL-2.0</span>
+      <h1>Translate in your browser</h1>
+      <p class="lead">Atlas Translation translates text, web pages and PDF files. It uses online services by default, and it can translate offline on your computer with the Atlas Helper.</p>
       <div class="actions">
         <a class="btn primary" href="https://github.com/loxdpsy/AT/releases">Download</a>
-        <a class="btn" href="#film">Watch the film</a>
+        <a class="btn" href="#film">Watch the demo</a>
         <a class="btn" href="https://github.com/loxdpsy/AT">Source code</a>
       </div>
     </div>
@@ -135,56 +136,54 @@
           Your browser cannot play this video. <a href="assets/atlas-demo.mp4">Download it</a>.
         </video>
       </div>
-      <p class="caption">About 20 seconds. The translation in the film is scripted, so it looks the same each time.</p>
+      <p class="caption">A 20-second demo. The translation in it is scripted, so it is the same each time.</p>
     </div>
   </section>
 
   <section id="features">
     <div class="wrap">
-      <h2 class="section">Everything in one place</h2>
-      <p class="section-lead">A translator page that feels like the one you know, with your own history and saved items, and an Atlas Helper for the work that stays on your computer.</p>
+      <h2 class="section">What it does</h2>
+      <p class="section-lead">The extension translates in the browser. The Atlas Helper adds offline translation, PDF translation, OCR and read-aloud voices, all of which run on your computer.</p>
       <div class="grid">
         <article class="card">
-          <div class="icon">&#x2328;&#xFE0F;</div>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M12 6v12M8 18h8"/></svg></div>
           <h3>Translate as you type</h3>
-          <p>Type or paste text and see the translation at once. Swap languages, search the list, and keep recent choices close.</p>
+          <p>Type or paste text and the translation updates as you go. Swap the languages and search the language list.</p>
         </article>
         <article class="card">
-          <div class="icon">&#x1F4C4;</div>
-          <h3>PDF files, offline</h3>
-          <p>Open a PDF and choose to translate it to English. The text is read and translated on your computer, with the Atlas Helper and a language pack.</p>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5"/></svg></div>
+          <h3>PDF files</h3>
+          <p>Open a PDF in the Translator's PDF tab. Offline translation needs a language pack with English on one side, such as English to French.</p>
         </article>
         <article class="card">
-          <div class="icon">&#x1F310;</div>
-          <h3>Whole web pages</h3>
-          <p>Translate a page with Google, Bing, Yandex, DeepL or LibreTranslate, or with the offline helper when you prefer.</p>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></div>
+          <h3>Web pages</h3>
+          <p>Translate a page with Google, Bing, Yandex, DeepL or LibreTranslate, or translate it offline with the Atlas Helper.</p>
         </article>
         <article class="card">
-          <div class="icon">&#x2B07;&#xFE0F;</div>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></div>
           <h3>You choose what to download</h3>
-          <p>Language packs and voices are optional. Pick the ones you want, see the size and licence first, and each download is checked before it is saved.</p>
+          <p>Language packs and voices are optional. The Offline tab shows the size and the licence of each one. Every download is checked against its SHA-256 before it is saved.</p>
         </article>
         <article class="card">
-          <div class="icon">&#x1F50A;</div>
-          <h3>Reading speed</h3>
-          <p>Listen to the text or the translation at Normal, Slow or Slowest speed, with the voices on your computer.</p>
-          <span class="soon">Helper voices: coming soon</span>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6"/></svg></div>
+          <h3>Read aloud</h3>
+          <p>Listen to the translation at Normal, Slow or Slowest speed. An installed helper voice is used when one is available for the language.</p>
         </article>
         <article class="card">
-          <div class="icon">&#x1F50D;</div>
-          <h3>Scanned PDFs</h3>
-          <p>Read the words in scanned pages with OCR, on your own computer. You will choose the OCR engine and the languages to install.</p>
-          <span class="soon">Coming soon</span>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg></div>
+          <h3>Scanned pages (OCR)</h3>
+          <p>Read the text in scanned pages and pictures on your computer. Choose the ocrs engine (the default) or PP-OCRv4 in the Offline tab.</p>
         </article>
         <article class="card">
-          <div class="icon">&#x1F4BE;</div>
-          <h3>Saved and history</h3>
-          <p>Save the translations you need. The newest 100 unsaved translations stay in History, and Clear removes only unsaved items.</p>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg></div>
+          <h3>Saved items and history</h3>
+          <p>The newest 100 unsaved translations stay in History. Saved items are never removed, and Clear history removes only unsaved items.</p>
         </article>
         <article class="card">
-          <div class="icon">&#x1F92B;</div>
-          <h3>Starts quietly</h3>
-          <p>The Atlas Helper sits in the tray. No console and no window open when it starts. Open it from the tray icon when you need it.</p>
+          <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16h16M6 16V9a6 6 0 0 1 12 0v7M10 19h4"/></svg></div>
+          <h3>Runs from the tray</h3>
+          <p>The Atlas Helper runs from a tray icon, with no console window. Open its settings from the tray when you need them.</p>
         </article>
       </div>
     </div>
@@ -198,21 +197,21 @@
 
   <section class="cta" id="install">
     <div class="wrap">
-      <h2 class="section">Install in a few minutes</h2>
-      <p class="section-lead">Get the extension for your browser, then the Atlas Helper if you want offline translation, PDFs on your computer, and the voices.</p>
+      <h2 class="section">Install</h2>
+      <p class="section-lead">Install the extension first. Add the Atlas Helper if you want offline translation, PDFs translated on your computer, OCR or read-aloud voices.</p>
       <div class="split" style="text-align:left">
         <div class="panel">
           <h3>1. The browser extension</h3>
           <ul>
-            <li>Chrome, Edge and Firefox. Download the package for your browser from the releases page.</li>
-            <li>Pin the toolbar button, then open the translator from the menu.</li>
+            <li>Firefox: the store listing is waiting for Mozilla's approval. The releases page has the Firefox .xpi.</li>
+            <li>Chromium browsers (Chrome 109 or newer, Edge, Brave, Opera, Vivaldi): the store listings are not live yet. Download the ZIP from the releases page, unzip it, then choose Load unpacked on the extensions page with Developer mode on.</li>
           </ul>
         </div>
         <div class="panel">
           <h3>2. The Atlas Helper</h3>
           <ul>
-            <li>Windows, macOS and Linux. It runs in the tray, with no console window.</li>
-            <li>Offline translation, PDF translation and the voices come from the helper's Offline tab.</li>
+            <li>For Windows, macOS and Linux. It runs from the tray icon.</li>
+            <li>Offline translation, PDF translation, OCR and the voices are installed from the helper's Offline tab.</li>
           </ul>
         </div>
       </div>
@@ -222,7 +221,7 @@
 
   <footer>
     <div class="wrap">
-      <span>Atlas Translation is a modified fork of TWP &mdash; Translate Web Pages by FilipePS. Translation services belong to their owners.</span>
+      <span>Atlas Translation is a modified fork of TWP (Translate Web Pages) by FilipePS, released under MPL-2.0. Translation services belong to their owners.</span>
       <span><a href="privacy-policy.html">Privacy policy</a> &middot; <a href="https://github.com/loxdpsy/AT">GitHub</a></span>
     </div>
   </footer>

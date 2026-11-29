@@ -108,6 +108,11 @@ textarea:focus { outline: none; }
   font-size: 16px;
   cursor: pointer;
 }
+.iconButton, .moreButton { display: inline-grid; place-items: center; padding: 0; }
+.iconButton svg, .moreButton svg, .metaArrow svg { display: block; width: 18px; height: 18px; }
+.metaArrow { display: inline-flex; vertical-align: -3px; }
+.iconSlot { display: inline-flex; vertical-align: -4px; }
+.iconSlot svg { display: block; width: 16px; height: 16px; }
 .linkButton { border: 0; background: transparent; color: var(--blue); font: inherit; cursor: pointer; padding: 6px; }
 .linkButton:disabled { color: var(--muted); cursor: default; }
 button.primary {

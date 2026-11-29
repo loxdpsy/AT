@@ -148,14 +148,17 @@
       translation.textContent = entry.translation;
       const meta = document.createElement("span");
       meta.className = "muted small";
-      meta.textContent = `${langName(entry.source)} \u2192 ${langName(entry.target)}`;
+      const arrow = document.createElement("span");
+      arrow.className = "metaArrow";
+      arrow.innerHTML = TwpIcons.svg("forward");
+      meta.append(langName(entry.source), " ", arrow, " ", langName(entry.target));
       open.append(source, translation, meta);
       open.addEventListener("click", () => showEntry(entry));
 
       const star = document.createElement("button");
       star.type = "button";
       star.className = "iconButton";
-      star.textContent = entry.saved ? "\u2605" : "\u2606";
+      star.innerHTML = TwpIcons.svg(entry.saved ? "starFilled" : "star");
       star.title = entry.saved ? t("btnRemoveSaved", "Remove from saved") : t("btnSaveItem", "Save");
       star.setAttribute("aria-label", star.title);
       star.addEventListener("click", () => {
@@ -168,7 +171,7 @@
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "iconButton";
-      remove.textContent = "\u2715";
+      remove.innerHTML = TwpIcons.svg("close");
       remove.title = t("btnDelete", "Delete");
       remove.setAttribute("aria-label", remove.title);
       remove.addEventListener("click", () => {

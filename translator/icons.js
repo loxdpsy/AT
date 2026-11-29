@@ -1,0 +1,34 @@
+// Inline SVG icons for the Translator page. They replace Unicode symbols such as arrows, stars and check marks,
+// which some fonts do not have, so the buttons looked empty. Each icon is a 24 by 24 outline drawn with
+// currentColor. Elements with a data-icon attribute are filled in when this script loads.
+(function (global) {
+  "use strict";
+
+  const PATHS = {
+    swap: '<path d="M7 4L3 8l4 4M3 8h13M17 20l4-4-4-4M21 16H8"/>',
+    back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    forward: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    down: '<path d="M6 9l6 6 6-6"/>',
+    speaker: '<path d="M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 0 1 0 6"/>',
+    star: '<path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.6 1-5.8-4.2-4.1 5.8-.8z"/>',
+    starFilled: '<path fill="currentColor" d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.6 1-5.8-4.2-4.1 5.8-.8z"/>',
+    close: '<path d="M6 6l12 12M18 6L6 18"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+  };
+
+  function svg(name) {
+    const body = PATHS[name];
+    if (!body) return "";
+    return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + "</svg>";
+  }
+
+  function fill(root) {
+    (root || document).querySelectorAll("[data-icon]").forEach(el => {
+      el.innerHTML = svg(el.getAttribute("data-icon"));
+    });
+  }
+
+  global.TwpIcons = { svg, fill };
+  if (typeof document !== "undefined") fill();
+})(typeof self !== "undefined" ? self : window);
