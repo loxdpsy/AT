@@ -87,6 +87,15 @@ const WIDTH = 1200;
 const HEIGHT = 720;
 const frames = [];
 const posterUi = path.join(os.tmpdir(), `atlas-poster-ui-${process.pid}.png`);
+const shotsDir = path.join(root, "docs/assets/shots");
+// A still at 2x for the GitHub Pages site. The viewport goes back to the film size afterwards.
+async function still(page, file) {
+  await page.setViewport({ width: WIDTH, height: HEIGHT, deviceScaleFactor: 2 });
+  await new Promise(r => setTimeout(r, 300));
+  await page.screenshot({ path: path.join(shotsDir, file) });
+  await page.setViewport({ width: WIDTH, height: HEIGHT, deviceScaleFactor: 1 });
+  await new Promise(r => setTimeout(r, 300));
+}
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-demo-"));
 
 const browser = await puppeteer.launch({
@@ -134,6 +143,8 @@ await titleCard("Atlas Translation", "Translate text, web pages and PDFs in your
   await page.addStyleTag({ content: "*{caret-color:transparent !important}" });
   await new Promise(r => setTimeout(r, 300));
   await page.screenshot({ path: posterUi });
+  fs.mkdirSync(shotsDir, { recursive: true });
+  fs.copyFileSync(posterUi, path.join(shotsDir, "translator-light.png"));
   await page.setViewport({ width: WIDTH, height: HEIGHT, deviceScaleFactor: 1 });
   await new Promise(r => setTimeout(r, 300));
 
@@ -141,6 +152,7 @@ await titleCard("Atlas Translation", "Translate text, web pages and PDFs in your
   await page.click("#targetMore");
   await new Promise(r => setTimeout(r, 500));
   await shot(page, "languages", 3);
+  await still(page, "translator-languages.png");
   await page.keyboard.press("Escape");
   await new Promise(r => setTimeout(r, 300));
 
@@ -150,15 +162,22 @@ await titleCard("Atlas Translation", "Translate text, web pages and PDFs in your
   await page.click("#tabHistory");
   await new Promise(r => setTimeout(r, 400));
   await shot(page, "history", 3);
+  await still(page, "translator-history.png");
 
   // Scene 5: the PDF tab.
   await page.click("#tabPdf");
   await new Promise(r => setTimeout(r, 400));
   await shot(page, "pdf", 3);
+  // Scene 6: the same page in dark mode (the button writes the same setting as the settings page).
+  await page.click("#tabText");
+  await page.click("#btnTheme");
+  await new Promise(r => setTimeout(r, 400));
+  await shot(page, "dark", 3);
+  await still(page, "translator-dark.png");
   await page.close();
 }
 
-// Scene 6: the closing card.
+// Scene 7: the closing card.
 await titleCard("Online by default", "Offline translation runs on your computer with the Atlas Helper. Open source, MPL-2.0.", 3.5, "end");
 
 await browser.close();
