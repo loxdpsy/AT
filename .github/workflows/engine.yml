@@ -144,6 +144,15 @@ jobs:
             fs.writeFileSync(f, s);
           ' "$bau"
           grep -q 'diag-models.txt' "$bau" || { echo '::error::the diagnostic was not added'; exit 1; }
+          # Windows ARM64 isolation test: byte_array_util.cpp is compiled without optimisation (clang's optimize pragma,
+          # after its includes). If the trap goes away, the optimiser is the cause in this file.
+          if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Windows" ]; then
+            awk '{ l[NR] = $0 } END { last = 0; for (i = 1; i <= NR; i++) if (l[i] ~ /^#include/) last = i;
+              for (i = 1; i <= NR; i++) { print l[i]; if (i == last) { print "#if defined(_WIN32) && defined(_M_ARM64)"; print "#pragma clang optimize off"; print "#endif" } } }' "$bau" > "$bau.tmp"
+            { cat "$bau.tmp"; printf '\n#if defined(_WIN32) && defined(_M_ARM64)\n#pragma clang optimize on\n#endif\n'; } > "$bau"
+            rm -f "$bau.tmp"
+            grep -q 'pragma clang optimize off' "$bau" || { echo '::error::the optimize pragma was not added'; exit 1; }
+          fi
           git init -q "$src"
           git -C "$src" -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty \
             -m "mozilla/translations eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d (inference/ from the source tarball)"
