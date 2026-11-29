@@ -116,6 +116,19 @@ jobs:
           opts="$src/inference/marian-fork/src/common/options.h"
           sed -i.bak 's|^#define FASTOPT 1 |#define FASTOPT 0 |' "$opts" && rm -f "$opts.bak"
           grep -q '^#define FASTOPT 0 ' "$opts" || { echo '::error::FASTOPT was not switched off'; exit 1; }
+          # DIAGNOSTIC (remove): the model list as getModelMemoryFromConfig reads it, to diag-models.txt in the engine folder.
+          bau="$src/inference/src/translator/byte_array_util.cpp"
+          node -e '
+            const fs = require("fs");
+            const f = process.argv[1];
+            let s = fs.readFileSync(f, "utf8");
+            const anchor = "  auto models = options->get<std::vector<std::string>>(\"models\");\n";
+            if (!s.includes(anchor)) { console.error("anchor not found"); process.exit(1); }
+            const dump = "  { FILE* dbg = std::fopen(\"diag-models.txt\", \"w\"); if (dbg) { std::fprintf(dbg, \"n=%zu\\n\", models.size()); for (size_t k = 0; k < models.size(); ++k) std::fprintf(dbg, \"k=%zu size=%zu cap=%zu data=%p\\n\", k, models[k].size(), models[k].capacity(), (const void*)models[k].data()); std::fclose(dbg); } }\n";
+            s = "#include <cstdio>\n" + s.replace(anchor, anchor + dump);
+            fs.writeFileSync(f, s);
+          ' "$bau"
+          grep -q 'diag-models.txt' "$bau" || { echo '::error::the diagnostic was not added'; exit 1; }
           git init -q "$src"
           git -C "$src" -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty \
             -m "mozilla/translations eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d (inference/ from the source tarball)"
@@ -353,6 +366,7 @@ jobs:
           node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/int8-smoke.log" 2>&1
           code=$?
           echo "int8 smoke exit $code"
+          echo "::notice title=engine diag models::$(cat diag-models.txt 2>/dev/null | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' | cut -c1-2000)"
           tail -n 12 "$RUNNER_TEMP/int8-smoke.log" | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' > "$RUNNER_TEMP/int8-tail.txt"
           echo "::notice title=engine int8 pack exit $code::$(cat "$RUNNER_TEMP/int8-tail.txt" | cut -c1-3000)"
           # Page heap (gflags /full): an overflow is caught at the write, not where the memory is freed. Then cdb shows
