@@ -314,9 +314,6 @@ jobs:
 
           # The pack, kept in a folder (the smoke test's download; its own failure later is expected here).
           ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack" node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/pack-download.log" 2>&1 || true
-          # The same engine on the int8 pack (no fp32 override). If it reaches ready, the crash is in the fp32 (.npz) path.
-          ATLAS_FP32_MODEL_URL= ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack-int8" node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/int8-smoke.log" 2>&1 || true
-          echo "::notice title=engine int8 pack::$(tail -n 5 "$RUNNER_TEMP/int8-smoke.log" | tr -d '\r' | sed 's/%/%25/g' | tr '\n' ' ' | cut -c1-900)"
           ls -la "$RUNNER_TEMP/pack" 2>/dev/null || echo "no pack folder"
           cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | grep -i arm64 | head -n 1 || true)
           if [ -z "$cdb" ]; then cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | head -n 1 || true); fi
@@ -330,6 +327,22 @@ jobs:
             regs=$(grep -E '^(x[0-9]+|pc|sp|lr|fp|cpsr)[ =]' "$RUNNER_TEMP/cdb.log" | tr -d '\r' | head -n 12 | cut -c1-200 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}') || true
             echo "::notice title=engine crash registers::${regs:-none}"
           fi
+
+      # The same engine on the int8 pack (no float32 override). If it reaches ready, the crash is in the float32 (.npz) path.
+      - name: Run the int8 pack (Windows arm64 only)
+        if: runner.os == 'Windows' && runner.arch == 'ARM64' && steps.find.outcome == 'success'
+        shell: bash
+        env:
+          ATLAS_FP32_MODEL_URL: ""
+        run: |
+          set +e
+          exe="${{ steps.find.outputs.path }}"
+          node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/int8-smoke.log" 2>&1
+          code=$?
+          echo "int8 smoke exit $code"
+          tail -n 12 "$RUNNER_TEMP/int8-smoke.log" | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' > "$RUNNER_TEMP/int8-tail.txt"
+          echo "::notice title=engine int8 pack exit $code::$(cat "$RUNNER_TEMP/int8-tail.txt" | cut -c1-3000)"
+          exit 0
 
       - name: Translate English to French with the real language pack
         id: smoke
