@@ -266,6 +266,7 @@ jobs:
       - name: Configure
         id: configure
         run: |
+          set -o pipefail
           compilers=()
           if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Linux" ]; then
             compilers=(-DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18)
@@ -281,7 +282,21 @@ jobs:
             echo "::notice title=clang-cl pinned::$choco_clang $("$choco_clang" --version | head -n 1)"
             compilers=(-G Ninja -DCMAKE_C_COMPILER="$choco_clang" -DCMAKE_CXX_COMPILER="$choco_clang")
           fi
-          cmake -S tools/atlas-engine -B build/engine -DCMAKE_BUILD_TYPE=Release "${compilers[@]}"
+          cmake -S tools/atlas-engine -B build/engine -DCMAKE_BUILD_TYPE=Release "${compilers[@]}" 2>&1 | tee "$RUNNER_TEMP/configure.log"
+
+      # When configure fails, its log tail is written as error annotations (the job log cannot be downloaded from the sandbox).
+      - name: Annotate the configure failure
+        if: failure() && steps.configure.outcome == 'failure'
+        run: |
+          tail -n 60 "$RUNNER_TEMP/configure.log" 2>/dev/null | cut -c1-200 | sed 's/%/%25/g; s/\r//g' > "$RUNNER_TEMP/configure-tail.txt" || true
+          group=""; n=0; groups=0
+          while IFS= read -r line; do
+            group="$group$line%0A"; n=$((n + 1))
+            if [ "$n" -eq 12 ]; then
+              groups=$((groups + 1)); echo "::error title=configure log (end $groups)::$group"; group=""; n=0
+            fi
+          done < "$RUNNER_TEMP/configure-tail.txt"
+          if [ -n "$group" ]; then echo "::error title=configure log (end)::$group"; fi
 
       # The log is kept for the job summary. On Linux and macOS, -k keeps going after an error, so one run lists every
       # failing file instead of only the first one. Windows (MSBuild) stops at the failed project.
