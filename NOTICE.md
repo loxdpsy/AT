@@ -54,8 +54,10 @@ Yandex, DeepL, LibreTranslate). Use your own DeepL or LibreTranslate key when yo
   - All licence texts used by these parts are in [LICENSES/](LICENSES/README.md).
 
 - pdf.js 4.10.38 (Apache License 2.0, Mozilla). In `lib/pdfjs/`: the minified library, its worker and the CJK
-  character maps, unchanged. It reads the text of PDF files for the Translator page. The licence text is in
+  character maps. It reads the text of PDF files for the Translator page. The licence text is in
   `lib/pdfjs/LICENSE`.
+  Modified: `pdf.min.mjs` and `pdf.worker.min.mjs` have the `Function`-constructor path removed (the feature test returns
+  false and the PostScript function compiler branch is gone), so the Firefox add-on linter finds no eval.
 
 - Offline translation engine (`atlas-engine`), built in CI from the sources it names in `.github/workflows/engine.yml`:
   - Bergamot inference code from Mozilla's `mozilla/translations` at commit `eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d`

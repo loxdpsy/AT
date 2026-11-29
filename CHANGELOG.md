@@ -2,6 +2,11 @@
 
 ## 0.0.2.7
 
+- Firefox: the bundled pdf.js no longer contains the `Function` constructor. Its feature test always reports no eval, and the
+  unused compiler path for PostScript functions is removed. The PDF translator uses the interpreter path, as it did in
+  extension pages, where eval was already blocked. The Firefox linter no longer reports DANGEROUS_EVAL.
+- GitHub Pages site: redesigned with a flat layout, real screenshots only, a PDF file picker that checks the type and size
+  on the page (nothing is uploaded), developer-option checkboxes with a live preview, and an OS selector for the downloads.
 - Translator developer options, under the panels. "Keep placeholders" (on by default) keeps `{name}`, `{{count}}`, `${x}`,
   `%s`, `%1$s`, `%(name)s`, HTML tags and `code` exactly as written. A piece whose placeholder does not come back stays in
   its source language, and the translator says so. "Line by line" translates each non-blank line on its own and keeps the
