@@ -56,3 +56,16 @@ Yandex, DeepL, LibreTranslate). Use your own DeepL or LibreTranslate key when yo
 - pdf.js 4.10.38 (Apache License 2.0, Mozilla). In `lib/pdfjs/`: the minified library, its worker and the CJK
   character maps, unchanged. It reads the text of PDF files for the Translator page. The licence text is in
   `lib/pdfjs/LICENSE`.
+
+- Offline translation engine (`atlas-engine`), built in CI from the sources it names in `.github/workflows/engine.yml`:
+  - Bergamot inference code from Mozilla's `mozilla/translations` at commit `eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d`
+    (MPL-2.0, https://github.com/mozilla/translations).
+  - Its dependencies, each at the commit pinned in that workflow: marian-dev (MIT, https://github.com/browsermt/marian-dev),
+    ssplit-cpp (Apache-2.0 for its C++ code, with the terms in its `LICENSE.md`, https://github.com/browsermt/ssplit-cpp),
+    sentencepiece (Apache-2.0, https://github.com/browsermt/sentencepiece), intgemm (MIT, https://github.com/kpu/intgemm)
+    and onnxjs (MIT, Microsoft, https://github.com/browsermt/onnxjs).
+- Windows ARM64 engine: `scripts/patch-windows-arm64-engine.py` makes three changes to Bergamot's `inference/` code while
+  the engine is built on Windows ARM64 (the memory allocation, the model file reading and the model name handling). The patch is part of this
+  repository (MPL-2.0). The changed files keep their own licences. The other platforms are built without the patch.
+- Windows installers: the setup and portable programs for Windows x64 and ARM64 are built from the same sources and
+  licences. The setup file is made with Inno Setup from `tools/atlas-updater/installer/atlas-helper.iss`.

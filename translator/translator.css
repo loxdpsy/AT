@@ -330,3 +330,7 @@ button.primary:hover { background: var(--blue-hover); }
   .page { padding: 18px 14px 32px; }
   textarea, .output-text { font-size: 22px; }
 }
+
+/* The developer options under the panels: two checkboxes and a short note. */
+.devRow { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; margin: 12px 4px 0; }
+.devRow .checkLabel input { accent-color: var(--blue); margin: 0; }

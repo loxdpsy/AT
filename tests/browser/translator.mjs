@@ -203,6 +203,34 @@ await check("the text tab translates as you type, saves an item and keeps a hist
   assert.deepEqual(historyKept, ["Good morning"], "the saved item is the one left");
 });
 
+await check("developer options: placeholders come back, JSON keeps its keys, line mode keeps each line, and the code copy is a string", async page => {
+  await page.click("#tabText");
+  // Placeholders: the service gets a marker, and the translation shows the placeholder again.
+  await page.type("#input", "Hi {name}");
+  await page.waitForFunction(() => document.getElementById("output").textContent === "T[Hi {name}]", { timeout: 5000 });
+  // With Keep placeholders off, the text goes as it is.
+  await page.click("#optKeep");
+  await page.evaluate(() => { const i = document.getElementById("input"); i.value = "Hi {name}!"; i.dispatchEvent(new Event("input")); });
+  await page.waitForFunction(() => document.getElementById("output").textContent === "T[Hi {name}!]", { timeout: 5000 });
+  const sentRaw = await page.evaluate(() => window.__messages.filter(m => m && m.action === "translateText").pop().sourceArray);
+  assert.deepEqual(sentRaw, ["Hi {name}!"], "with the option off the placeholder is sent as written");
+  await page.click("#optKeep");
+  // JSON is found by itself: keys stay, only the string values are translated.
+  await page.evaluate(() => { const i = document.getElementById("input"); i.value = '{"hello": "Hi {{name}}", "n": 2}'; i.dispatchEvent(new Event("input")); });
+  await page.waitForFunction(() => document.getElementById("output").textContent.includes('"hello": "T[Hi {{name}}]"'), { timeout: 5000 });
+  const json = await page.evaluate(() => JSON.parse(document.getElementById("output").textContent));
+  assert.deepEqual(json, { hello: "T[Hi {{name}}]", n: 2 }, "keys and numbers are kept, the string value is translated");
+  // Line by line: each line goes as its own item, blank lines stay.
+  await page.click("#optLines");
+  await page.evaluate(() => { const i = document.getElementById("input"); i.value = "one\n\ntwo {x}"; i.dispatchEvent(new Event("input")); });
+  await page.waitForFunction(() => document.getElementById("output").textContent === "T[one]\n\nT[two {x}]", { timeout: 5000 });
+  // Copy as JSON string writes a quoted literal of the translation.
+  await page.evaluate(() => { window.__clip = []; navigator.clipboard.writeText = t => { window.__clip.push(t); return Promise.resolve(); }; });
+  await page.click("#btnCopyCode");
+  const clip = await page.evaluate(() => window.__clip);
+  assert.deepEqual(clip, ['"T[one]\\n\\nT[two {x}]"'], "the copy is a JSON string literal");
+});
+
 await check("the language chooser searches, picks a language, and the chip and select follow", async page => {
   await page.click("#targetMore");
   await page.waitForFunction(() => !document.getElementById("langPanel").hidden);

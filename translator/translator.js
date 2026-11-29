@@ -9,6 +9,7 @@
   const HISTORY_KEY = "translatorHistory";
   const LANG_KEY = "translatorLanguages";
   const SPEED_KEY = "translatorSpeed";
+  const DEV_KEY = "translatorDev";
   const SPEEDS = { normal: 1, slow: 0.75, slowest: 0.5 };
   const SAMPLE = "This is how this reading speed sounds.";
 
@@ -252,6 +253,14 @@
     $("btnTheme").setAttribute("aria-pressed", String(dark));
   }
 
+  // Developer options: keep placeholders, and translate line by line. They are kept on this computer.
+  const dev = { keep: true, lines: false };
+
+  function applyDev() {
+    $("optKeep").checked = dev.keep;
+    $("optLines").checked = dev.lines;
+  }
+
   function translate() {
     const raw = $("input").value;
     const text = raw.trim();
@@ -259,10 +268,13 @@
     const target = $("targetLang").value;
     updateCount(raw);
     chrome.storage.local.set({ [LANG_KEY]: { source, target } });
-    if (!text) {
+    // JSON is found by itself; otherwise the text goes as one item, or line by line when that option is on.
+    const mode = !text ? null : (TwpDevText.detectMode(raw) || (dev.lines ? "lines" : "text"));
+    const batch = mode ? TwpDevText.makeBatch(mode === "json" ? raw : text, mode, { keepPlaceholders: dev.keep }) : null;
+    if (!batch || batch.items.length === 0) {
       shown = null;
       $("output").textContent = "";
-      status("");
+      status(mode ? t("msgNothingToTranslate", "Nothing to translate.") : "");
       updateButtons();
       return;
     }
@@ -273,21 +285,28 @@
       translationService: twpConfig.get("textTranslatorService") || "google",
       sourceLanguage: source,
       targetLanguage: target,
-      sourceArray: [text]
+      sourceArray: batch.items
     }, results => {
       void chrome.runtime.lastError;
       if (id !== latest) return;
-      const translation = Array.isArray(results) && results[0] ? String(results[0]) : "";
-      if (!translation) {
+      const done = Array.isArray(results) && results.length === batch.items.length ? batch.rebuild(results) : null;
+      if (!done || !done.text.trim()) {
         shown = null;
         $("output").textContent = "";
         status(t("msgTranslationFailed", "The translation failed. Try again, or choose another text service in Settings."), true);
         updateButtons();
         return;
       }
+      const translation = done.text;
       shown = { text, translation, source, target };
       $("output").textContent = translation;
-      status("");
+      if (done.failed > 0) {
+        status(t("msgPlaceholderKept", "Some text could not keep its placeholders, so that part stays in the source language. Try again."), true);
+      } else if (mode === "json") {
+        status(t("msgJsonDone", "JSON: the string values are translated, the keys are kept."));
+      } else {
+        status("");
+      }
       record(shown);
       renderHistory();
       updateButtons();
@@ -338,9 +357,11 @@
       back: $("langBack")
     });
     const defaultTarget = twpConfig.get("targetLanguage") || "en";
-    chrome.storage.local.get([HISTORY_KEY, LANG_KEY, SPEED_KEY], result => {
+    chrome.storage.local.get([HISTORY_KEY, LANG_KEY, SPEED_KEY, DEV_KEY], result => {
       void chrome.runtime.lastError;
       history = result && Array.isArray(result[HISTORY_KEY]) ? result[HISTORY_KEY] : [];
+      if (result && result[DEV_KEY]) Object.assign(dev, { keep: result[DEV_KEY].keep !== false, lines: result[DEV_KEY].lines === true });
+      applyDev();
       const langs = (result && result[LANG_KEY]) || {};
       setLanguages(langs.source || "auto", langs.target || defaultTarget);
       setSpeed(result && result[SPEED_KEY] ? result[SPEED_KEY] : "normal");
@@ -398,6 +419,17 @@
   $("btnCopy").addEventListener("click", () => {
     if (shown && navigator.clipboard) navigator.clipboard.writeText(shown.translation).catch(() => {});
   });
+  $("btnCopyCode").addEventListener("click", () => {
+    if (shown && navigator.clipboard) navigator.clipboard.writeText(TwpDevText.copyAs(shown.translation, "json")).catch(() => {});
+  });
+  for (const id of ["optKeep", "optLines"]) {
+    $(id).addEventListener("change", () => {
+      dev.keep = $("optKeep").checked;
+      dev.lines = $("optLines").checked;
+      chrome.storage.local.set({ [DEV_KEY]: { keep: dev.keep, lines: dev.lines } });
+      translate();
+    });
+  }
   $("btnSave").addEventListener("click", () => {
     if (!shown) return;
     let entry = currentEntry();

@@ -71,11 +71,17 @@
                         </span>
                         <span class="footActions">
                             <button type="button" id="btnCopy" class="linkButton" title="Copy (Alt+C)">Copy</button>
+                            <button type="button" id="btnCopyCode" class="linkButton" title="Copy as a quoted JSON string, ready to paste into code">Copy as JSON</button>
                             <button type="button" id="btnDownload" class="linkButton" title="Download as a text file">Download .txt</button>
                             <button type="button" id="btnSave" class="linkButton" aria-pressed="false" title="Save (Alt+S)">Save</button>
                         </span>
                     </div>
                 </div>
+            </div>
+            <div class="devRow" role="group" aria-label="Developer options">
+                <label class="checkLabel" title="Keeps {name}, {{count}}, %s, <tags> and `code` exactly as written. A piece that loses one stays in its source language."><input type="checkbox" id="optKeep" checked> Keep placeholders</label>
+                <label class="checkLabel" title="Translates each line on its own, so the lines keep their order (for .properties, .srt, changelogs)."><input type="checkbox" id="optLines"> Line by line</label>
+                <span class="muted small">JSON is detected by itself: only its string values are translated, the keys are kept.</span>
             </div>
             <p id="status" class="status" role="status"></p>
             <ul class="shortcuts" aria-label="Keyboard shortcuts">
@@ -155,6 +161,7 @@
     <script src="history.js"></script>
     <script src="icons.js"></script>
     <script src="language-picker.js"></script>
+    <script src="devtext.js"></script>
     <script src="translator.js"></script>
     <script src="pdf-text.js"></script>
     <script type="module" src="pdf-translate.mjs"></script>
