@@ -1,646 +1,284 @@
-body {
-  user-select: none;
-  font-family: Arial, Helvetica, sans-serif;
-  font-weight: 600;
-  padding: 10px;
-  font-size: 0.8em;
-}
-
-.w3-bar button {
-  width: 50% !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-}
-
-.w3-buttonSelected {
-  background-color: #2196f3;
-}
-
-.margin10 {
-  margin: 10px;
-}
-
-#mdiv {
-  width: 14px;
-  height: 14px;
-}
-
-.mdiv {
-  height: 14px;
-  width: 2px;
-  margin-left: 5px;
-  background-color: black;
-  transform: rotate(45deg);
-  z-index: 1;
-}
-
-.md {
-  height: 14px;
-  width: 2px;
-  background-color: black;
-  transform: rotate(90deg);
-  z-index: 2;
-}
-
-button span {
-  pointer-events: none;
-}
-
-input,
-label,
-hr {
-  margin-top: 10px;
-  margin-bottom: 4px;
-}
-
-.arrow {
-  border: solid black;
-  border-width: 0 1px 1px 0;
-  display: inline-block;
-  padding: 3px;
-}
-
-.up {
-  transform: rotate(-135deg) translate(0, -3px);
-}
-
-.down {
-  transform: rotate(45deg) translate(0, -3px);
-}
-
-.gg-swap {
-  box-sizing: border-box;
-  position: relative;
-  display: block;
-  transform: scale(var(--ggs, 1));
-  box-shadow: -2px 2px 0, 2px -2px 0;
-  width: 6px;
-  height: 2px;
-}
-
-.gg-swap::after,
-.gg-swap::before {
-  content: "";
-  display: block;
-  box-sizing: border-box;
-  position: absolute;
-  width: 0;
-  height: 0;
-  border-top: 3px solid transparent;
-  border-bottom: 3px solid transparent;
-}
-
-.gg-swap::before {
-  border-left: 3px solid;
-  top: -4px;
-  right: -4px;
-}
-
-.gg-swap::after {
-  border-right: 3px solid;
-  bottom: -4px;
-  left: -4px;
-}
-
-.gg-close {
-  box-sizing: border-box;
-  position: relative;
-  display: block;
-  transform: scale(var(--ggs, 1));
-  width: 22px;
-  height: 22px;
-  border: 2px solid transparent;
-  border-radius: 40px;
-}
-
-.gg-close::after,
-.gg-close::before {
-  content: "";
-  display: block;
-  box-sizing: border-box;
-  position: absolute;
-  width: 16px;
-  height: 2px;
-  background: currentColor;
-  transform: rotate(45deg);
-  border-radius: 5px;
-  top: 8px;
-  left: 1px;
-}
-
-.gg-close::after {
-  transform: rotate(-45deg);
-}
-
-.gg-heart,
-.gg-heart::after {
-  border: 2px solid;
-  border-top-left-radius: 100px;
-  border-top-right-radius: 100px;
-  width: 10px;
-  height: 8px;
-  border-bottom: 0;
-}
-.gg-heart {
-  box-sizing: border-box;
-  position: relative;
-  transform: translate(
-      calc(-10px / 2 * var(--ggs, 1)),
-      calc(-6px / 2 * var(--ggs, 1))
-    )
-    rotate(-45deg) scale(var(--ggs, 1));
-  display: block;
-}
-.gg-heart::after,
-.gg-heart::before {
-  content: "";
-  display: block;
-  box-sizing: border-box;
-  position: absolute;
-}
-.gg-heart::after {
-  right: -9px;
-  transform: rotate(90deg);
-  top: 5px;
-}
-.gg-heart::before {
-  width: 11px;
-  height: 11px;
-  border-left: 2px solid;
-  border-bottom: 2px solid;
-  left: -2px;
-  top: 3px;
-}
-
-#btnImproveTranslation {
-  width: 100%;
-  cursor: pointer;
-  background-color: white;
-  border: 1px solid lightblue;
-  border-radius: 10px;
-}
-
-#btnImproveTranslation:hover {
-  scale: 1.03;
-  box-shadow: 0 0 3px -2px black;
-}
-
-/* ---- Atlas Translation visual refresh: colors, type, spacing only. Layout and IDs are unchanged. ---- */
-/* Chrome-style palette. Dark mode is the "dark" class on <html>, set by lib/theme.js. */
+/* The toolbar popup. One panel in the style of a download manager's: a status card, a list of choices with radio marks,
+   a list of switches for this site and language, and one button at the bottom. Colours follow the translator page; the
+   "dark" class on <html> is set by lib/theme.js. */
 :root {
-  --bg: #ffffff;
-  --text: #202124;
-  --muted: #5f6368;
-  --line: #dadce0;
-  --hover: #f1f3f4;
-  --accent: #1a73e8;
-  --accent-text: #185abc;
-  --accent-soft: #e8f0fe;
-  color-scheme: light;
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --ink: #161a22;
+  --ink-2: #434956;
+  --muted: #5b6372;
+  --line: #dfe3ea;
+  --blue: #1f63d6;
+  --blue-hover: #1854bb;
+  --soft: #e8f0fe;
+  --out: #f3f6fb;
+  --green: #1b7f3b;
+  --warn-bg: #fff4e5;
+  --warn-ink: #7a4a00;
+  --red: #b42318;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 20px -14px rgba(16, 24, 40, 0.35);
 }
-
-:root.dark {
-  --bg: #292a2d;
-  --text: #e8eaed;
-  --muted: #9aa0a6;
-  --line: #5f6368;
-  --hover: #35363a;
-  --accent: #8ab4f8;
-  --accent-text: #d2e3fc;
-  --accent-soft: #394457;
-  color-scheme: dark;
+html.dark {
+  --bg: #0f131b;
+  --card: #171c26;
+  --ink: #eef1f6;
+  --ink-2: #c3cad6;
+  --muted: #a3acbb;
+  --line: #2a3242;
+  --blue: #8ab4f8;
+  --blue-hover: #aac8fb;
+  --soft: #1f2d4a;
+  --out: #121722;
+  --green: #81c995;
+  --warn-bg: #3a2c12;
+  --warn-ink: #f6d28b;
+  --red: #f28b82;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 22px -14px rgba(0, 0, 0, 0.7);
 }
-
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body {
-  margin: 0;
-  padding: 12px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--text);
-  background: var(--bg);
-}
-
-.w3-bar {
-  overflow: hidden;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--hover);
-  gap: 3px;
-}
-
-.w3-bar button,
-.w3-bar-item {
-  border-radius: 8px !important;
-  color: var(--text);
-  transition: background 0.15s, color 0.15s;
-}
-
-.w3-bar .w3-buttonSelected,
-.w3-buttonSelected {
-  background-color: var(--accent-soft) !important;
-  color: var(--accent-text) !important;
-}
-
-.w3-button:hover,
-.w3-hover-light-grey:hover,
-.w3-hover-light-blue:hover,
-.w3-hover-light-gray:hover {
-  background-color: var(--hover) !important;
-  color: var(--text) !important;
-}
-
-.w3-check,
-input[type="checkbox"] {
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-label {
-  cursor: pointer;
-}
-
-select {
-  font: inherit;
-  color: var(--text);
-  background-color: var(--hover);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 4px 8px;
-}
-
-/* The native dropdown list is drawn by the OS. Give every option its own colours so text is never light-on-white. */
-select option,
-select optgroup {
-  color: var(--text);
-  background-color: var(--bg);
-}
-
-select option:disabled {
-  color: var(--muted);
-}
-
-a {
-  color: var(--accent);
-}
-
-.mdiv,
-.md {
-  background-color: var(--text);
-}
-
-/* ---- Chrome-style controls ---- */
-.w3-buttonSelected {
-  font-weight: 600;
-}
-
-#btnImproveTranslation {
-  background-color: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  color: var(--accent-text);
-  font-weight: 500;
-}
-
-#btnImproveTranslation:hover {
-  background-color: var(--accent-soft);
-  box-shadow: none;
-  scale: 1.02;
-}
-
-hr {
-  border: 0;
-  border-top: 1px solid var(--line);
-}
-
-/* ---- Popup refinement: Chrome-style spacing, hover states and weights ---- */
-body {
-  font-weight: 500;
-  font-size: 13px;
+  width: 380px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 14px;
   line-height: 1.4;
-  padding: 12px 14px 6px;
 }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-.w3-container {
-  font-weight: 500;
-}
-
-input[type="checkbox"] {
-  width: 16px;
-  height: 16px;
-  margin: 6px 0 0 0;
-  vertical-align: top;
-}
-
-hr {
-  margin: 6px 0;
-}
-
-#btnImproveTranslation {
-  height: 32px;
-  font-size: 13px;
-  padding: 0 12px;
-  width: 100%;
-}
-
-
-/* ---- Options menu ---- */
-/* The list opens under the ⋮ button, right-aligned inside the popup. The layer covers the popup, so a click outside closes it. */
-.updateBanner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: var(--hover);
-  color: var(--text);
-  font-size: 12px;
-}
-
-.updateBanner[hidden] {
-  display: none;
-}
-
-.updateBannerText {
-  flex: 1;
-  min-width: 0;
-}
-
-.updateHelp {
-  opacity: 0.8;
-  font-weight: 400;
-}
-
-#btnUpdateDownload {
-  flex: 0 0 auto;
-  padding: 4px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--accent);
-  color: #fff;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-/* ---- Popup layout: every control is on one page (no More/Less paging). ---- */
+/* Header: the brand and the two buttons */
 .popupHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin: 0 0 8px;
-}
-.popupBrand {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.popupActions {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: 0 0 auto;
-}
-.iconButton {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-}
-.iconButton:hover,
-.iconButton[aria-expanded="true"] {
-  background-color: var(--hover);
-}
-.iconButton:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-#btnSettings {
-  color: var(--muted);
-}
-#btnSettings:hover {
-  color: var(--text);
-}
-/* Language choice: one row of four. The sub-label (the page's language) sits under the name. */
-#langBar > button {
-  width: 25% !important;
-  min-height: 42px;
-  padding: 6px 2px !important;
-  line-height: 1.2;
-}
-#langBar > button > span {
-  display: block;
-}
-.langSub {
-  min-height: 11px;
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--muted);
-}
-.popupBody {
-  margin-top: 10px;
-}
-.improveButton {
-  margin: 0 0 8px;
-}
-.popupSection {
-  margin: 0 0 8px;
-  padding: 8px 10px 6px;
-  border-radius: 12px;
-  background: var(--hover);
-}
-.popupHeading {
-  margin: 0 0 4px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.popupRow {
-  display: flex;
-  align-items: center;
   gap: 10px;
-  padding: 5px 0;
-  cursor: pointer;
-  line-height: 1.35;
-}
-/* w3.css moves .w3-check down by 6px (position: relative; top: 6px). Rows centre their own boxes. */
-.popupRow .w3-check,
-.popupRow input[type="checkbox"] {
-  flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  position: static;
-  top: auto;
-  vertical-align: middle;
-}
-.popupRow:has(input:disabled) {
-  opacity: 0.5;
-  cursor: default;
-}
-
-/* Options menu (⋮): inline under the header. Rows have an icon; rules show a tick when on. */
-.menuPanel {
-  background: var(--bg);
+  padding: 12px 14px 12px 16px;
+  background: var(--card);
   border-bottom: 1px solid var(--line);
-  padding: 6px 0 4px;
 }
-.menuPanel[hidden] {
-  display: none;
+.popupBrand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.atlasTranslateIcon { width: 26px; height: 26px; flex: none; }
+#popupTitle { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.popupActions { display: flex; align-items: center; gap: 6px; flex: none; }
+.serviceBadge, .iconButton {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--card);
+  cursor: pointer;
 }
-.menuGroup + .menuGroup {
-  border-top: 1px solid var(--line);
-  margin-top: 6px;
-  padding-top: 6px;
-}
-.menuItem {
+.serviceBadge:hover, .iconButton:hover { background: var(--out); }
+.serviceBadge img { width: 20px; height: 20px; }
+.iconButton svg { display: block; }
+.wordmark { width: auto !important; height: 12px !important; }
+
+/* Status card */
+.statusCard {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin: 12px 12px 4px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.statusDot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 18%, transparent); flex: none; }
+.statusCard.isTranslated .statusDot { background: var(--blue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--blue) 20%, transparent); }
+.statusText { display: flex; flex-direction: column; min-width: 0; }
+.statusText strong { font-size: 14px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.statusText span { color: var(--muted); font-size: 13px; }
+
+/* Language bar: a segmented control. The w3 bar classes are overridden here. */
+.langBar {
+  display: flex !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 3px;
+  margin: 12px 12px 0;
+  padding: 3px;
+  background: var(--out);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+.langBar > button {
+  min-width: 64px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  flex: 1 1 0 !important;
+  width: auto !important;
+  float: none !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 6px 4px !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--ink-2) !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.langBar > button:hover { color: var(--ink) !important; background: var(--card) !important; }
+.langBar > button.w3-buttonSelected {
+  background: var(--card) !important;
+  color: var(--blue) !important;
+  box-shadow: var(--shadow);
+}
+.langSub { font-size: 11px; font-weight: 500; color: var(--muted); }
+
+/* Section titles and the service list */
+.sectionBlock { margin: 16px 12px 0; }
+.sectionTitle {
+  margin: 0 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.serviceList { display: flex; flex-direction: column; gap: 6px; }
+.serviceRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   width: 100%;
-  min-height: 36px;
-  padding: 6px 16px;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
   text-align: left;
   cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
-.menuItem:hover:not(:disabled),
-.menuItem:focus-visible {
-  background: var(--hover);
-  outline: none;
-}
-.menuItem:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.menuIcon {
-  width: 18px;
-  height: 18px;
-  flex: none;
-  fill: none;
-  stroke: var(--muted);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.menuItem[aria-checked="true"] .menuIcon {
-  stroke: var(--accent);
-}
-.menuLabel {
-  flex: 1;
-  min-width: 0;
-}
-.menuTick {
+.serviceRow:hover { background: var(--out); }
+.serviceRow[aria-checked="true"] { border-color: var(--blue); background: var(--soft); }
+.serviceRow img { width: 18px; height: 18px; flex: none; }
+.serviceRow img.wordmark { height: 12px !important; }
+.serviceName { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.radioMark {
   width: 16px;
   height: 16px;
   flex: none;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+  position: relative;
+}
+.serviceRow[aria-checked="true"] .radioMark { border-color: var(--blue); }
+.serviceRow[aria-checked="true"] .radioMark::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+/* Options list: switches and actions for this site and language */
+.menuPanel {
+  margin: 16px 12px 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.menuGroup { padding: 4px 0; }
+.menuGroup + .menuGroup { border-top: 1px solid var(--line); }
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.menuItem:hover { background: var(--out); }
+.menuIcon { width: 18px; height: 18px; flex: none; color: var(--muted); }
+.menuItem svg { display: block; }
+/* The icons are outlines, drawn with the text colour, like the rest of the panel. */
+.menuIcon *, .menuTick * {
   fill: none;
-  stroke: var(--accent);
+  stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+.menuLabel { flex: 1; min-width: 0; color: var(--ink); }
+.menuTick { width: 18px; height: 18px; flex: none; color: var(--blue); }
+.menuItem[aria-checked="true"] .menuLabel { font-weight: 600; }
 
-/* Shown while the page service sends the text to another company (Groq, DeepL). */
-.serviceNotice {
-  margin: 6px 16px 0;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--muted);
-}
-.serviceNotice[hidden] {
-  display: none;
-}
-
-/* ---- Header and service display: the translate icon as the brand, a tappable service badge, and the usage line. ---- */
-.popupBrand {
+/* Update banner */
+.updateBanner {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
+  margin: 12px 12px 0;
+  padding: 12px 14px;
+  background: var(--soft);
+  border-left: 3px solid var(--blue);
+  border-radius: 10px;
 }
-.popupActions {
-  gap: 6px;
-}
-/* A white tile, so the DeepL mark, the Groq wordmark and the Google, Yandex and Bing icons read well in dark mode too. */
-.serviceBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  height: 26px;
-  min-width: 34px;
-  padding: 0 7px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #ffffff;
-  overflow: hidden;
-  cursor: pointer;
-  font: inherit;
-  color: inherit;
-  appearance: none;
-  -webkit-appearance: none;
-}
-.serviceBadge:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-.serviceBadge img {
-  display: block;
-  width: auto;
-  height: auto;
-  max-width: 22px;
-  max-height: 14px;
-  padding: 0;
-  margin: 0;
-}
-.serviceBadge img.wordmark {
-  max-width: 40px;
-  max-height: 11px;
-}
-/* The Atlas translate icon is the brand mark in the header. It is the blue SVG, and it turns to the translated version while the page is translated. */
-.atlasTranslateIcon {
-  display: block;
-  width: 24px;
-  height: 24px;
+.updateBannerText { flex: 1; min-width: 0; font-size: 13px; }
+.updateHelp { color: var(--muted); }
+#btnUpdateDownload {
   flex: none;
-}
-/* Shown while DeepL or Groq translates the page: the quota (DeepL) or the approximate tokens used (Groq). */
-.serviceUsage {
-  margin: 4px 16px 0;
-  font-size: 12px;
-  line-height: 1.4;
-  color: var(--muted);
-}
-.serviceUsage[hidden] {
-  display: none;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--blue);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-/* A local file (file://) needs file access for the extension. The notice says so. */
-.fileAccessNotice {
-    margin: 8px 12px 0;
-    padding: 8px 10px;
-    border-radius: 6px;
-    background: #fff4c2;
-    color: #3d2e00;
-    font-size: 12px;
-    line-height: 1.4;
+/* Notices */
+.fileAccessNotice, .serviceNotice {
+  margin: 12px 12px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  font-size: 13px;
+}
+.serviceUsage { margin: 8px 16px 0; color: var(--muted); font-size: 12px; }
+
+/* The button at the bottom */
+.popupBody { padding: 16px 12px 0; }
+.improveButton {
+  width: 100%;
+  padding: 11px 16px;
+  border: 1px solid var(--blue);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--blue);
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.improveButton:hover { background: var(--soft); }
+
+.popupFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
 }

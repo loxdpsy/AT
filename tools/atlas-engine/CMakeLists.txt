@@ -36,9 +36,20 @@ endif()
 set(COMPILE_CPU ON CACHE BOOL "" FORCE)
 set(COMPILE_CUDA OFF CACHE BOOL "" FORCE)
 set(USE_MKL OFF CACHE BOOL "" FORCE)
-set(USE_INTGEMM ON CACHE BOOL "" FORCE)
+# intgemm (the int8 products) is x86 only. ARM builds leave it out and read the float32 packs (see pack_config.h).
+# Marian turns intgemm off for ARM by itself; this keeps the option consistent with that.
+# On ARM, Ruy does the float32 matrix products (marian's ARM branch turns it on by default). x86 keeps it off.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+  set(USE_INTGEMM OFF CACHE BOOL "" FORCE)
+  set(USE_RUY ON CACHE BOOL "" FORCE)
+  # The WASM-compatible sources (set below) pick ONNX for float32 products, but marian's float32 Prod only exists for
+  # BLAS or Ruy. Ruy is the float32 path marian uses on ARM, so ONNX is turned off here.
+  set(USE_ONNX_SGEMM OFF CACHE BOOL "" FORCE)
+else()
+  set(USE_INTGEMM ON CACHE BOOL "" FORCE)
+  set(USE_RUY OFF CACHE BOOL "" FORCE)
+endif()
 set(USE_FBGEMM OFF CACHE BOOL "" FORCE)
-set(USE_RUY OFF CACHE BOOL "" FORCE)
 set(USE_SENTENCEPIECE ON CACHE BOOL "" FORCE)
 set(USE_DOXYGEN OFF CACHE BOOL "" FORCE)
 set(COMPILE_TESTS OFF CACHE BOOL "" FORCE)
@@ -89,7 +100,26 @@ add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wno-template-id-cdtor>")
 
 # faiss (inside marian) uses uint8_t without including <cstdint>. Newer GCC (Ubuntu 24.04) does not include it
 # indirectly any more, so every C++ file gets it.
-add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-include;cstdint>")
+if(MSVC)
+  # clang-cl (the Windows ARM64 build) reads -include as an input file, so it takes the MSVC form. The MSVC compiler
+  # (x64) does not need the include, and it is not changed.
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+    add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:/FIcstdint>")
+    # marian's flags include /MP and /GL (MSVC options). clang-cl does not use them, and marian builds with -Werror.
+    add_compile_options(-Wno-unused-command-line-argument)
+    # A map file next to each program: the Windows ARM64 crash report gives addresses, and the map names the functions.
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /MAP")
+    # Windows ARM64 only: debug info in a PDB, so cdb names the crash frames. The x64 build is not changed.
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+      add_compile_options(-gcodeview)
+      # No identical-code folding (ICF) and no unreferenced-code removal (REF): ICF folded functions that are not identical in
+      # meaning (marian's Options::get came back garbage in one translation unit and fine in another), so the reads disagreed.
+      set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /DEBUG /OPT:NOICF /OPT:NOREF")
+    endif()
+  endif()
+else()
+  add_compile_options("$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-include;cstdint>")
+endif()
 
 if(APPLE)
   # zlib (inside marian) defines fdopen as a macro. The current macOS SDK declares fdopen in stdio.h, and the
@@ -148,3 +178,13 @@ target_link_libraries(atlas-engine-lib PRIVATE bergamot-translator-source marian
 
 add_executable(atlas-engine-check atlas-engine-check.c)
 target_link_libraries(atlas-engine-check PRIVATE atlas-engine-lib)
+
+# ARM64: marian's SIMD helpers (functional/operators.h, through simd_utils) need ARM, FMA and SSE. Marian sets them only
+# for its own directory, so these targets would be compiled without them and the NEON helpers (sin_ps, _mm_mul_ps, ...)
+# would be missing. x86 does not use these helpers, so it is unchanged.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
+  # translator-cli is Bergamot's command-line app; the default build compiles it too.
+  foreach(target IN ITEMS bergamot-translator-source translator-cli atlas-engine atlas-engine-lib)
+    target_compile_definitions(${target} PRIVATE ARM FMA SSE)
+  endforeach()
+endif()

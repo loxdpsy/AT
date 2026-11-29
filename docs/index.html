@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atlas Translation: translate text, web pages and PDFs</title>
+  <meta name="description" content="Translate text, web pages and PDF files in your browser. Online by default, offline with the Atlas Helper. Open source, MPL-2.0.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#1f63d6">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Atlas Translation">
+  <meta property="og:title" content="Atlas Translation">
+  <meta property="og:description" content="Translate text, web pages and PDF files in your browser. Open source, with offline translation through the Atlas Helper.">
+  <meta property="og:url" content="https://loxdpsy.github.io/AT/">
+  <meta property="og:image" content="https://loxdpsy.github.io/AT/assets/atlas-demo-poster.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://loxdpsy.github.io/AT/">
+  <link rel="icon" href="icon-128.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6fa; --card: #ffffff; --ink: #161a22; --ink-2: #434956; --muted: #5b6372;
+      --line: #dfe3ea; --blue: #1f63d6; --blue-hover: #1854bb; --soft: #e8f0fe; --out: #f3f6fb;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 14px 40px -24px rgba(16, 24, 40, 0.35);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f131b; --card: #171c26; --ink: #eef1f6; --ink-2: #c3cad6; --muted: #a3acbb;
+        --line: #2a3242; --blue: #8ab4f8; --blue-hover: #aac8fb; --soft: #1f2d4a; --out: #121722;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 40px -24px rgba(0, 0, 0, 0.8);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; font-size: 16px; line-height: 1.6; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { display: block; max-width: 100%; height: auto; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip { position: absolute; left: 12px; top: -48px; background: var(--card); padding: 8px 12px; border-radius: 8px; z-index: 5; }
+    .skip:focus { top: 12px; }
+
+    /* Top bar */
+    .top { position: sticky; top: 0; z-index: 4; background: color-mix(in srgb, var(--card) 92%, transparent);
+      backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .top .wrap { display: flex; align-items: center; gap: 20px; min-height: 64px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 17px; }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 28px; height: 28px; }
+    .nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+    .nav a { color: var(--ink-2); padding: 6px 10px; border-radius: 8px; font-size: 15px; }
+    .nav a:hover { background: var(--out); text-decoration: none; color: var(--ink); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 10px;
+      border: 1px solid var(--blue); background: var(--card); color: var(--blue); font-weight: 650; font-size: 15px; cursor: pointer; }
+    .btn:hover { background: var(--soft); text-decoration: none; }
+    .btn.primary { background: var(--blue); color: #fff; }
+    .btn.primary:hover { background: var(--blue-hover); color: #fff; }
+
+    /* Sections */
+    section { padding: 88px 0; border-top: 1px solid var(--line); }
+    section.first { border-top: 0; }
+    .kicker { color: var(--blue); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 10px; }
+    h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.02em; margin: 0 0 18px; }
+    h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.15; letter-spacing: -0.015em; margin: 0 0 14px; }
+    h3 { font-size: 18px; margin: 0 0 6px; }
+    .lead { font-size: 19px; color: var(--ink-2); max-width: 640px; margin: 0 0 26px; }
+    .intro { color: var(--ink-2); max-width: 680px; margin: 0 0 36px; }
+    .fine { color: var(--muted); font-size: 14px; }
+
+    /* Hero */
+    .hero { padding: 72px 0 80px; border-top: 0; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 56px; align-items: center; }
+    .cta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0; }
+    .chips li { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 12px; font-size: 14px; color: var(--ink-2); }
+    .frame { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); box-shadow: var(--shadow); }
+    .frame video { display: block; width: 100%; height: auto; background: #000; }
+    figure { margin: 0; }
+    figcaption { color: var(--muted); font-size: 14px; margin-top: 10px; }
+
+    /* Film */
+    .film { max-width: 900px; margin: 0 auto; }
+
+    /* Tour */
+    .tour { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 40px; align-items: start; }
+    .tour-tabs { display: flex; flex-direction: column; gap: 6px; }
+    .tour-tab { text-align: left; background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 14px 16px;
+      color: var(--ink-2); cursor: pointer; font: inherit; }
+    .tour-tab:hover { background: var(--card); }
+    .tour-tab[aria-selected="true"] { background: var(--card); border-color: var(--line); box-shadow: var(--shadow); color: var(--ink); }
+    .tour-tab b { display: block; font-size: 17px; color: var(--ink); }
+    .tour-tab span { font-size: 15px; }
+    .tour-panel[hidden] { display: none; }
+
+    /* Contents */
+    .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+    .group { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; }
+    .group > h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+    .feature { display: grid; grid-template-columns: 34px 1fr; gap: 6px 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+    .feature:first-of-type { border-top: 0; }
+    .num { color: var(--blue); font-weight: 700; font-size: 14px; padding-top: 2px; font-variant-numeric: tabular-nums; }
+    .feature h3 { font-size: 16px; color: var(--ink); margin: 0 0 4px; }
+    .feature p { margin: 0; color: var(--ink-2); font-size: 15px; }
+
+    /* Developers */
+    .dev { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+    .dev-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+    .dev-list li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+    .dev-list p { margin: 0; color: var(--ink-2); font-size: 15px; }
+    .code { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; overflow-x: auto; }
+    .code h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 10px; }
+    pre { margin: 0 0 18px; font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 14px; line-height: 1.5; color: var(--ink); white-space: pre; }
+    code { font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: 0.92em; background: var(--out); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+    kbd { font-family: ui-monospace, Consolas, monospace; font-size: 13px; background: var(--card); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 1px 6px; }
+
+    /* Benchmarks */
+    .method { color: var(--ink-2); font-size: 15px; max-width: 760px; margin: 0 0 22px; }
+    .bench-box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 0; overflow-x: auto; }
+    .bench-empty { margin: 0; padding: 22px 24px; color: var(--ink-2); }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { text-align: left; padding: 12px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 13px; color: var(--muted); font-weight: 650; }
+    tr:last-child td { border-bottom: 0; }
+    .num-cell { text-align: right; font-variant-numeric: tabular-nums; }
+    .facts-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+    .fact { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+    .fact strong { display: block; font-size: 22px; letter-spacing: -0.01em; }
+    .fact span { color: var(--ink-2); font-size: 14px; }
+
+    /* Install */
+    .install-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+    .card p { margin: 0; color: var(--ink-2); font-size: 15px; }
+    .card .btn { margin-top: auto; }
+    .files { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .files li { border-top: 1px solid var(--line); padding-top: 10px; font-size: 15px; color: var(--ink-2); }
+    .files a { font-weight: 600; }
+    .note { margin-top: 22px; color: var(--muted); font-size: 14px; }
+
+    /* Facts sheet */
+    .sheet { background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .sheet dl { margin: 0; }
+    .sheet .row { display: grid; grid-template-columns: 200px 1fr; gap: 16px; padding: 14px 22px; border-top: 1px solid var(--line); }
+    .sheet .row:first-child { border-top: 0; }
+    .sheet dt { color: var(--muted); font-size: 14px; }
+    .sheet dd { margin: 0; color: var(--ink); }
+
+    /* FAQ */
+    .qa { display: grid; gap: 10px; max-width: 820px; }
+    details { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 0 20px; }
+    summary { cursor: pointer; padding: 16px 0; font-weight: 650; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--blue); font-size: 22px; line-height: 1; }
+    details[open] summary::after { content: "–"; }
+    details p { margin: 0 0 18px; color: var(--ink-2); font-size: 15px; }
+
+    /* Footer */
+    footer { border-top: 1px solid var(--line); padding: 40px 0 56px; color: var(--muted); font-size: 14px; }
+    .foot { display: flex; flex-wrap: wrap; gap: 14px 26px; align-items: center; justify-content: space-between; }
+    .foot nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+    footer a { color: var(--ink-2); }
+    .legal { max-width: 760px; margin-top: 22px; font-size: 13px; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .tour, .dev { grid-template-columns: 1fr; }
+      .groups, .install-grid, .facts-row { grid-template-columns: 1fr; }
+      .nav { display: none; }
+      section { padding: 64px 0; }
+    }
+    @media (max-width: 600px) {
+      .sheet .row { grid-template-columns: 1fr; gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="icon-128.png" width="28" height="28" alt="">Atlas Translation</a>
+      <nav class="nav" aria-label="Main">
+        <a href="#translator-tour">Translator</a>
+        <a href="#features">Features</a>
+        <a href="#developers">Developers</a>
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#install">Install</a>
+        <a href="#faq">FAQ</a>
+        <a href="privacy-policy.html">Privacy</a>
+      </nav>
+      <a class="btn primary" href="#install">Install</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero first" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="kicker">Free and open source</p>
+          <h1>Translate text, web pages and PDFs.</h1>
+          <p class="lead">Online by default. Offline with the Atlas Helper, after you install a language pack. Your text leaves your computer only when you ask for a translation.</p>
+          <div class="cta">
+            <a class="btn primary" href="#install">Install Atlas Translation</a>
+            <a class="btn" href="#film">Watch the film</a>
+          </div>
+          <ul class="chips" aria-label="Facts">
+            <li>Free</li>
+            <li>MPL-2.0</li>
+            <li>No accounts</li>
+            <li>No analytics or telemetry</li>
+            <li>Windows, macOS, Linux</li>
+          </ul>
+        </div>
+        <figure>
+          <div class="frame"><img src="assets/shots/translator-light.png" width="2400" height="1440" fetchpriority="high" alt="The translator page in light mode. The French text 'Bonjour, comment ça va aujourd'hui ?' is on the left, and its English translation, 'Hello, how are you today?', is on the right."></div>
+          <figcaption>The translator page, a real screenshot in light mode.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="film" aria-labelledby="film-title">
+      <div class="wrap">
+        <p class="kicker">The film</p>
+        <h2 id="film-title">Watch it work.</h2>
+        <p class="intro">A 23-second film of the translator page: typing, languages, History and dark mode. The translation in the film is scripted, so the film is the same each time.</p>
+        <div class="film frame">
+          <video controls muted playsinline preload="metadata" poster="assets/atlas-demo-poster.png">
+            <source src="assets/atlas-demo.mp4" type="video/mp4">
+            Your browser cannot play this video. <a href="assets/atlas-demo.mp4">Download it</a>.
+          </video>
+        </div>
+      </div>
+    </section>
+
+    <section id="translator-tour" aria-labelledby="tour-title">
+      <div class="wrap">
+        <p class="kicker">The translator</p>
+        <h2 id="tour-title">Four screens, all real.</h2>
+        <p class="intro">Pick a screen to see it. Each one is a screenshot from the translator page, taken with the browser's own text.</p>
+        <div class="tour" data-tour>
+          <div class="tour-tabs" role="tablist" aria-label="Translator screens">
+            <button type="button" class="tour-tab" role="tab" id="tab-type" aria-controls="panel-type" aria-selected="true">
+              <b>Type and translate</b><span>The translation appears beside the text as you type. Swap the languages with Alt + X.</span>
+            </button>
+            <button type="button" class="tour-tab" role="tab" id="tab-lang" aria-controls="panel-lang" aria-selected="false" tabindex="-1">
+              <b>Choose a language</b><span>A searchable list of every language the translator offers, with the one you picked checked.</span>
+            </button>
+            <button type="button" class="tour-tab" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">
+              <b>History and saved items</b><span>The newest 100 unsaved translations are kept. Saved items are never removed. Search, or export as JSON or CSV.</span>
+            </button>
+            <button type="button" class="tour-tab" role="tab" id="tab-dark" aria-controls="panel-dark" aria-selected="false" tabindex="-1">
+              <b>Dark mode</b><span>The same screens in dark colours. It follows your system unless you choose one.</span>
+            </button>
+          </div>
+          <div>
+            <figure class="tour-panel frame" role="tabpanel" id="panel-type" aria-labelledby="tab-type">
+              <img src="assets/shots/translator-light.png" width="2400" height="1440" loading="lazy" alt="The translator page in light mode, with the French text on the left, its English translation on the right, and the developer options under the panels.">
+            </figure>
+            <figure class="tour-panel frame" role="tabpanel" id="panel-lang" aria-labelledby="tab-lang" hidden>
+              <img src="assets/shots/translator-languages.png" width="2400" height="1440" loading="lazy" alt="The language list open on the translator page, with a search box at the top, the languages in alphabetical order, and English checked.">
+            </figure>
+            <figure class="tour-panel frame" role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden>
+              <img src="assets/shots/translator-history.png" width="2400" height="1440" loading="lazy" alt="The History tab, with one item in Saved and one in History. Each item shows the French text, the English translation and the language pair, with search and export buttons above the list.">
+            </figure>
+            <figure class="tour-panel frame" role="tabpanel" id="panel-dark" aria-labelledby="tab-dark" hidden>
+              <img src="assets/shots/translator-dark.png" width="2400" height="1440" loading="lazy" alt="The translator page in dark mode, showing a translation and a saved item.">
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <p class="kicker">Features</p>
+        <h2 id="features-title">Everything in the box.</h2>
+        <p class="intro">Twelve things the translator and the Atlas Helper do, grouped by what you use them for.</p>
+        <div class="groups">
+          <div class="group">
+            <h3>Translating</h3>
+            <div class="feature"><span class="num">01</span><div><h3>Translate as you type</h3><p>The translation updates after a short pause. Press Ctrl + Enter to translate at once. The count shows characters and words.</p></div></div>
+            <div class="feature"><span class="num">02</span><div><h3>Web pages</h3><p>Translate a page with Google, Bing, Yandex, DeepL or LibreTranslate, or translate it offline with the Atlas Helper. The text service is chosen in Settings.</p></div></div>
+            <div class="feature"><span class="num">03</span><div><h3>PDF files</h3><p>Open a PDF on the PDF tab, or paste its address. The text is read on your computer and translated paragraph by paragraph. Show the original beside each paragraph when you need to check it.</p></div></div>
+            <div class="feature"><span class="num">04</span><div><h3>Scanned pages</h3><p>Pages with no text layer can be read with OCR on your computer. Choose the ocrs engine (the default) or PP-OCRv4 in the Offline tab.</p></div></div>
+            <div class="feature"><span class="num">05</span><div><h3>Read aloud</h3><p>Listen to the source or the translation at Normal, Slow or Slowest speed. An installed helper voice is used when one is available for the language.</p></div></div>
+          </div>
+          <div class="group">
+            <h3>Offline and safe</h3>
+            <div class="feature"><span class="num">06</span><div><h3>Offline translation</h3><p>The Atlas Helper translates on your computer with a language pack. Each pack shows its size and its licence before you download it.</p></div></div>
+            <div class="feature"><span class="num">07</span><div><h3>Checked downloads</h3><p>Every language pack and voice is checked against its SHA-256 before it is saved. A file that does not match is not used.</p></div></div>
+            <h3>Keeping track</h3>
+            <div class="feature"><span class="num">08</span><div><h3>History and saved items</h3><p>The newest 100 unsaved translations are kept. Saved items are never removed. Search the history, and export it as JSON or CSV.</p></div></div>
+            <div class="feature"><span class="num">09</span><div><h3>Keyboard shortcuts</h3><p>Alt and a letter save, copy, swap or listen, so the common actions need no mouse. The shortcuts are listed under the panels.</p></div></div>
+            <div class="feature"><span class="num">10</span><div><h3>Download the result</h3><p>Save a translation as a plain text file with one button. The file holds only the translation.</p></div></div>
+          </div>
+        </div>
+        <div class="groups" style="margin-top:24px">
+          <div class="group">
+            <h3>The app</h3>
+            <div class="feature"><span class="num">11</span><div><h3>Dark mode</h3><p>The translator and the Settings page use the same light or dark theme. It follows your system unless you choose one.</p></div></div>
+            <div class="feature"><span class="num">12</span><div><h3>Runs from the tray</h3><p>The Atlas Helper runs from a tray icon with no console window. Its settings open from the tray.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="developers" aria-labelledby="dev-title">
+      <div class="wrap dev">
+        <div>
+          <p class="kicker">For developers</p>
+          <h2 id="dev-title">Translate strings without breaking them.</h2>
+          <p class="intro">The options below are for localisation files and code strings. They are kept on your computer, and each one can be switched off.</p>
+          <ul class="dev-list">
+            <li><h3>Keep placeholders</h3><p>On by default. <code>{name}</code>, <code>{{count}}</code>, <code>${total}</code>, <code>%s</code>, <code>%1$s</code>, <code>%(name)s</code>, HTML tags and <code>`code`</code> are sent as markers and put back. If a marker does not come back, that piece stays in its source language and the translator says so.</p></li>
+            <li><h3>JSON values</h3><p>Paste a JSON object or array and only its string values are translated. The keys, numbers and booleans are kept, and the output is indented with two spaces, so the diff stays small.</p></li>
+            <li><h3>Line by line</h3><p>Each non-blank line is translated on its own and the order is kept. Use it for <code>.properties</code>, <code>.srt</code> and changelog lines.</p></li>
+            <li><h3>Copy as JSON</h3><p>Copies the translation as a quoted string literal, with its quotes and escapes, ready to paste into code.</p></li>
+            <li><h3>Export History</h3><p>JSON or CSV. CSV cells are quoted, and cells that start with a formula character are prefixed so a spreadsheet does not run them.</p></li>
+          </ul>
+        </div>
+        <div class="code" aria-label="JSON example">
+          <h3>JSON in, JSON out</h3>
+          <pre>{
+  "greeting": "Hello {{name}}",
+  "count": 3,
+  "save": "Save"
+}</pre>
+          <h3>What comes back</h3>
+          <pre>{
+  "greeting": "&lt;translated&gt; {{name}}",
+  "count": 3,
+  "save": "&lt;translated&gt;"
+}</pre>
+          <p class="fine">The keys and the placeholder stay as written. The text in the angle brackets depends on the service you chose, so no example translation is shown.</p>
+          <p class="fine"><kbd>Alt</kbd> + <kbd>X</kbd> swaps the languages. <kbd>Alt</kbd> + <kbd>C</kbd> copies.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="benchmarks" aria-labelledby="bench-title">
+      <div class="wrap">
+        <p class="kicker">Benchmarks</p>
+        <h2 id="bench-title">Measured numbers only.</h2>
+        <p class="intro">The numbers come from the offline engine built in our CI, not from a claim. Each row names the machine, the commit and the date. A row is replaced when the test runs again.</p>
+        <p class="method">Method: the English to French engine translates 40 sentences of news, email, instructions and conversation, one after another. Three warm-up sentences are not counted. Each sentence is timed from the moment it is written to the engine until its reply arrives.</p>
+        <div class="bench-box" id="bench-results">
+          <p class="bench-empty">No measured results are published yet. The engine test runs on GitHub's runners for each change, and writes its numbers to the job summary. They appear here when a result file is published.</p>
+        </div>
+        <div class="facts-row">
+          <div class="fact"><strong>31.6 MB</strong><span>English to French language pack, int8 model (the model the helper downloads).</span></div>
+          <div class="fact"><strong>125 MB</strong><span>The same model as a float32 file, from the training run. The int8 model is about a quarter of that size.</span></div>
+          <div class="fact"><strong>3 files</strong><span>In the English to French pack: the model, the word list and the vocabulary. Each has its size and SHA-256 in the catalogue.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" aria-labelledby="install-title">
+      <div class="wrap">
+        <p class="kicker">Install</p>
+        <h2 id="install-title">Install the Atlas Helper.</h2>
+        <p class="intro">Start with the browser extension. Add the Atlas Helper for offline translation, PDF files on your computer, OCR and the read-aloud voices. Every file is on the releases page, with its checksum.</p>
+        <div class="install-grid">
+          <article class="card">
+            <h3>Windows</h3>
+            <p>For 64-bit Intel and AMD PCs. The setup file installs for your user account and includes the offline engine.</p>
+            <ul class="files">
+              <li><a href="https://github.com/loxdpsy/AT/releases/latest/download/atlas-updater-windows-setup.exe">Setup, x64</a></li>
+              <li><a href="https://github.com/loxdpsy/AT/releases/latest/download/atlas-updater-windows-arm64-setup.exe">Setup, ARM64</a>, for Snapdragon laptops</li>
+              <li><a href="https://github.com/loxdpsy/AT/releases/latest/download/atlas-updater-windows.exe">Portable, x64</a>, one program, no offline engine</li>
+            </ul>
+            <a class="btn primary" href="https://github.com/loxdpsy/AT/releases/latest/download/atlas-updater-windows-setup.exe">Download the Windows setup</a>
+          </article>
+          <article class="card">
+            <h3>macOS</h3>
+            <p>Disk images for Apple silicon (M1 and later) and for Intel Macs (macOS 11 or later).</p>
+            <ul class="files">
+              <li><a href="https://github.com/loxdpsy/AT/releases/latest/download/atlas-updater-macos.dmg">Apple silicon, .dmg</a>. The offline engine runs through Rosetta 2, which macOS offers to install the first time.</li>
+              <li><a href="https://github.com/loxdpsy/AT/releases/latest/download/atlas-updater-macos-intel.dmg">Intel, .dmg</a>. The offline engine runs natively.</li>
+            </ul>
+            <a class="btn" href="https://github.com/loxdpsy/AT/releases/latest/download/atlas-updater-macos.dmg">Download for Apple silicon</a>
+          </article>
+          <article class="card">
+            <h3>Linux and the extension</h3>
+            <p>An AppImage for 64-bit Intel and AMD Linux. Run <code>chmod +x</code> on it first.</p>
+            <ul class="files">
+              <li><a href="https://github.com/loxdpsy/AT/releases/latest/download/atlas-updater-linux.AppImage">Linux AppImage, x64</a></li>
+              <li>Browser extension: the Chromium package (Chrome 109 or newer, Edge, Brave, Opera, Vivaldi) and the Firefox <code>.xpi</code>, both on the releases page.</li>
+            </ul>
+            <a class="btn" href="https://github.com/loxdpsy/AT/releases">All releases and checksums</a>
+          </article>
+        </div>
+        <p class="note">Chromium browsers: unzip the extension package, then choose Load unpacked on the extensions page with Developer mode on.</p>
+      </div>
+    </section>
+
+    <section id="facts" aria-labelledby="facts-title">
+      <div class="wrap">
+        <p class="kicker">The facts</p>
+        <h2 id="facts-title">Atlas Translation at a glance.</h2>
+        <p class="intro">The same facts as the repository, in one place.</p>
+        <div class="sheet">
+          <dl>
+            <div class="row"><dt>Price</dt><dd>Free. No account, no trial.</dd></div>
+            <div class="row"><dt>Licence</dt><dd>Mozilla Public License 2.0. Source on <a href="https://github.com/loxdpsy/AT">GitHub</a>.</dd></div>
+            <div class="row"><dt>Version</dt><dd>0.0.2.7, see the <a href="https://github.com/loxdpsy/AT/blob/main/CHANGELOG.md">changelog</a>.</dd></div>
+            <div class="row"><dt>Browsers</dt><dd>Chromium browsers (Chrome 109 or newer, Edge, Brave, Opera, Vivaldi) and Firefox.</dd></div>
+            <div class="row"><dt>Systems for the helper</dt><dd>Windows (x64 and ARM64), macOS (Apple silicon and Intel) and Linux (x64).</dd></div>
+            <div class="row"><dt>Online services</dt><dd>Google, Bing, Yandex, DeepL (with your own API key) and a LibreTranslate server you choose. Each one is used only when you pick it.</dd></div>
+            <div class="row"><dt>Offline engine</dt><dd>Bergamot, the translation engine from Mozilla's translations project, run on your computer with a language pack.</dd></div>
+            <div class="row"><dt>Interface</dt><dd>41 interface languages (the <code>_locales</code> folder of the extension).</dd></div>
+            <div class="row"><dt>Privacy</dt><dd>No accounts, no analytics, no telemetry. Settings, keys and the cache stay on your computer. <a href="privacy-policy.html">Read the privacy policy</a>.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="wrap">
+        <p class="kicker">FAQ</p>
+        <h2 id="faq-title">Questions people ask first.</h2>
+        <div class="qa" style="margin-top:28px">
+          <details>
+            <summary>Is it free?</summary>
+            <p>Yes. Atlas Translation is free software under the Mozilla Public License 2.0. There is no account and no paid version.</p>
+          </details>
+          <details>
+            <summary>Does it send my text anywhere?</summary>
+            <p>Only when you translate, and only to the service you chose. With the Atlas Helper and an installed language pack, the offline engine translates on your computer. The full list is in the <a href="privacy-policy.html">privacy policy</a>.</p>
+          </details>
+          <details>
+            <summary>Do I need the Atlas Helper?</summary>
+            <p>No. Online translation works with the browser extension alone. The helper adds offline translation, PDF files, OCR and the read-aloud voices.</p>
+          </details>
+          <details>
+            <summary>Where are my settings and history kept?</summary>
+            <p>On your computer, in the extension's storage. Removing the extension deletes the translation cache and all settings. The History and Saved lists stay on this computer and are not uploaded.</p>
+          </details>
+          <details>
+            <summary>Is it a fork of something?</summary>
+            <p>Yes. Atlas Translation is a modified fork of TWP (Translate Web Pages) by FilipePS, under the same licence. The original notices are kept in the source. See the <a href="https://github.com/loxdpsy/AT/blob/main/NOTICE.md">notice and credits</a>.</p>
+          </details>
+          <details>
+            <summary>How do I report a problem?</summary>
+            <p>Open an issue on <a href="https://github.com/loxdpsy/AT/issues">GitHub</a>. For a security problem, use GitHub's private vulnerability reporting instead.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot">
+        <a class="brand" href="#top"><img src="icon-128.png" width="24" height="24" alt="">Atlas Translation</a>
+        <nav aria-label="Footer">
+          <a href="privacy-policy.html">Privacy policy</a>
+          <a href="https://github.com/loxdpsy/AT">Source code</a>
+          <a href="https://github.com/loxdpsy/AT/issues">Issues</a>
+          <a href="https://github.com/loxdpsy/AT/releases">Releases</a>
+          <a href="https://github.com/loxdpsy/AT/blob/main/CHANGELOG.md">Changelog</a>
+          <a href="https://github.com/loxdpsy/AT/blob/main/LICENSE">License</a>
+          <a href="https://github.com/loxdpsy/AT/blob/main/NOTICE.md">Notice and credits</a>
+        </nav>
+      </div>
+      <p class="legal">Open source, MPL-2.0. Translation services belong to their owners (Google, Microsoft, Yandex, DeepL, LibreTranslate). Atlas Translation is not made by them.</p>
+    </div>
+  </footer>
+
+  <script>
+    // The screen tabs: one panel shows at a time. Arrow keys move between tabs.
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-tour] [role="tab"]'));
+      function show(tab) {
+        tabs.forEach(function (t) {
+          var on = t === tab;
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          t.tabIndex = on ? 0 : -1;
+          document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+        });
+        tab.focus();
+      }
+      tabs.forEach(function (t, i) {
+        t.addEventListener("click", function () { show(t); });
+        t.addEventListener("keydown", function (e) {
+          if (e.key !== "ArrowDown" && e.key !== "ArrowRight" && e.key !== "ArrowUp" && e.key !== "ArrowLeft") return;
+          e.preventDefault();
+          var step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+          show(tabs[(i + step + tabs.length) % tabs.length]);
+        });
+      });
+    })();
+  </script>
+  <script>
+    // Fills the benchmark table from assets/engine-benchmark.json, which the engine test publishes. Without the file the
+    // empty note stays, so the page never shows a number that was not measured.
+    (function () {
+      var box = document.getElementById("bench-results");
+      if (!box || !window.fetch) return;
+      fetch("assets/engine-benchmark.json", { cache: "no-cache" }).then(function (r) {
+        if (!r.ok) throw new Error("no results");
+        return r.json();
+      }).then(function (data) {
+        var rows = Array.isArray(data.results) ? data.results : [];
+        if (!rows.length) return;
+        var html = '<table><thead><tr><th>Machine</th><th>Engine</th><th class="num-cell">Median per sentence</th><th class="num-cell">90th percentile</th><th class="num-cell">Words per second</th><th>Measured</th></tr></thead><tbody>';
+        rows.forEach(function (row) {
+          var m = row.machine || {};
+          html += "<tr><td>" + esc(m.cpu || "unknown") + '<br><span style="color:var(--muted)">' + esc((m.os || "") + ", " + (m.cores || "?") + " cores, " + (m.memoryGB || "?") + " GB") + "</span></td>" +
+            "<td>" + esc(row.engine || "") + "</td>" +
+            '<td class="num-cell">' + esc(row.latencyMs.median) + " ms</td>" +
+            '<td class="num-cell">' + esc(row.latencyMs.p90) + " ms</td>" +
+            '<td class="num-cell">' + esc(row.wordsPerSecond) + "</td>" +
+            "<td>" + esc(String(row.date || "").slice(0, 10)) + '<br><span style="color:var(--muted)">commit ' + esc(String(row.commit || "").slice(0, 7)) + "</span></td></tr>";
+        });
+        html += "</tbody></table>";
+        box.innerHTML = html;
+      }).catch(function () { /* keep the empty note */ });
+      function esc(v) {
+        return String(v).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

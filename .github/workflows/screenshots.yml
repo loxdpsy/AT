@@ -37,7 +37,7 @@ jobs:
       - name: Install the virtual display and the screenshot tool
         run: |
           sudo apt-get update
-          sudo apt-get install -y xvfb imagemagick curl libgl1 libgl1-mesa-dri libegl1 libxkbcommon0 libxkbcommon-x11-0 libxcursor1 libxrandr2 libxi6 libxinerama1
+          sudo apt-get install -y xvfb xdotool imagemagick curl libgl1 libgl1-mesa-dri libegl1 libxkbcommon0 libxkbcommon-x11-0 libxcursor1 libxrandr2 libxi6 libxinerama1
 
       - name: Build the helper
         working-directory: tools/atlas-updater
@@ -79,20 +79,23 @@ jobs:
             sleep 2
           }
 
-          # Takes a screenshot of the helper window (780x580 at the top left). A blank frame is tiny, so keep trying
+          # Takes a screenshot of the helper window (940x620 at the top left). A blank frame is tiny, so keep trying
           # until the window has painted.
           shoot() {
             for _ in $(seq 1 15); do
-              import -window root -crop 780x580+0+0 +repage "$SHOTS/$1.png"
+              import -window root -crop 940x620+0+0 +repage "$SHOTS/$1.png"
               if [ "$(stat -c %s "$SHOTS/$1.png")" -gt 5000 ]; then return 0; fi
               sleep 2
             done
             echo "warning: $1 stayed blank"
           }
 
-          # The Extension tab, then the bind request an extension sends (the window asks the user to allow it).
+          # The light theme. The first run shows the welcome question over the Extension tab.
+          # The first run, with the welcome question open (a fresh data folder).
+          export XDG_DATA_HOME="$RUNNER_TEMP/xdg-welcome"
+          mkdir -p "$XDG_DATA_HOME/AtlasTranslation"
           start_helper extension
-          shoot 01-extension
+          shoot 01-extension-welcome
           curl -s -m 150 -X POST http://127.0.0.1:47632/api/offline/bind \
             -H "Origin: $ORIGIN" -H "Content-Type: application/json" \
             -d '{"name":"Screenshot test browser"}' > "$SHOTS/bind-response.txt" 2>&1 &
@@ -102,13 +105,58 @@ jobs:
           kill "$CURL" 2>/dev/null || true
           stop_helper
 
+          # The other light-theme tabs: the welcome question is marked as done, so it does not cover the tab.
+          export XDG_DATA_HOME="$RUNNER_TEMP/xdg-answered"
+          mkdir -p "$XDG_DATA_HOME/AtlasTranslation"
+          printf 'welcomed=true\n' > "$XDG_DATA_HOME/AtlasTranslation/settings.txt"
           start_helper offline
           shoot 03-offline-translation
+          # Scrolls down to the language pack list (its filter, search, sort and cards).
+          xdotool mousemove 480 400 click --repeat 25 5
+          sleep 2
+          shoot 03b-offline-packs
           stop_helper
 
           start_helper connections
           shoot 04-connections
           stop_helper
+
+          start_helper settings
+          shoot 05-settings
+          stop_helper
+
+          start_helper about
+          shoot 06-about
+          stop_helper
+
+          # The dark theme: the same tabs with the theme set to dark. The first-run question is marked as answered,
+          # so each window shows its tab.
+          export XDG_DATA_HOME="$RUNNER_TEMP/xdg-dark"
+          mkdir -p "$XDG_DATA_HOME/AtlasTranslation"
+          printf 'theme=dark\nwelcomed=true\n' > "$XDG_DATA_HOME/AtlasTranslation/settings.txt"
+          start_helper extension
+          shoot 07-extension-dark
+          stop_helper
+          start_helper offline
+          shoot 08-offline-dark
+          stop_helper
+          start_helper connections
+          shoot 09-connections-dark
+          stop_helper
+          start_helper settings
+          shoot 10-settings-dark
+          stop_helper
+          start_helper about
+          shoot 11-about-dark
+          stop_helper
+
+          # The download window, with a transfer that moves on its own (the demo variable only exists for this).
+          export ATLAS_HELPER_DEMO_PROGRESS=1
+          start_helper extension
+          sleep 4
+          shoot 12-download-window
+          stop_helper
+          unset ATLAS_HELPER_DEMO_PROGRESS
 
           kill "$XVFB" 2>/dev/null || true
           ls -l "$SHOTS"

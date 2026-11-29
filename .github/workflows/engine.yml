@@ -11,12 +11,14 @@ on:
       - "tools/atlas-engine/**"
       - "tools/atlas-updater/src/packs.json"
       - "scripts/engine-smoke.mjs"
+      - "scripts/engine-bench.mjs"
       - ".github/workflows/engine.yml"
   pull_request:
     paths:
       - "tools/atlas-engine/**"
       - "tools/atlas-updater/src/packs.json"
       - "scripts/engine-smoke.mjs"
+      - "scripts/engine-bench.mjs"
       - ".github/workflows/engine.yml"
   workflow_dispatch:
   workflow_call:
@@ -56,6 +58,25 @@ jobs:
             library: atlas_engine.dll
             library_asset: atlas-engine-lib-windows.dll
             checker: atlas-engine-check.exe
+          # Windows ARM64 (free on public repositories): a native program, not the x64 one run under emulation. It builds
+          # with clang-cl, because ruy's ARM64 kernels use GCC-style inline assembly, which MSVC does not accept. It reads
+          # the same float32 model as the Linux ARM64 build below.
+          - os: windows-11-arm
+            binary: atlas-engine.exe
+            asset: atlas-engine-windows-arm64.exe
+            library: atlas_engine.dll
+            library_asset: atlas-engine-lib-windows-arm64.dll
+            checker: atlas-engine-check.exe
+            fp32_url: "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/student/final.model.npz.best-chrf.npz"
+          # ARM64 (free on public repositories). No intgemm here, so the test reads a float32 model: the .npz of Mozilla's
+          # training run for English to French (the same run as the int8 pack's model).
+          - os: ubuntu-24.04-arm
+            binary: atlas-engine
+            asset: atlas-engine-linux-arm64
+            library: libatlas_engine.so
+            library_asset: atlas-engine-lib-linux-arm64.so
+            checker: atlas-engine-check
+            fp32_url: "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/student/final.model.npz.best-chrf.npz"
     # The PCRE2 copy that SentencePiece downloads is configured during the Build step, not the Configure step, so the
     # variable must be set for the whole job. CMake 4 refuses the old CMake minimum that PCRE2 and SentencePiece declare.
     env:
@@ -73,7 +94,7 @@ jobs:
       # tools/atlas-engine/CMakeLists.txt). It comes from the commit's source tarball. Marian reads a .git next to the
       # folder for its version header, so the folder gets a git repository with one empty commit. That repository has no
       # submodule entries, so CMake's own submodule updates do nothing. The five submodules that the build needs
-      # are fetched as tarballs at their pinned commits. The other submodules are for CUDA, FBGEMM, or the ARM build.
+      # are fetched as tarballs at their pinned commits. The ARM64 build fetches three more (see below). The rest are for CUDA or FBGEMM.
       - name: Fetch Bergamot (inference/ of mozilla/translations at eea6e5a8)
         run: |
           set -euo pipefail
@@ -84,6 +105,24 @@ jobs:
             | tar xz -C "$tmp"
           mv "$tmp"/translations-*/inference "$src/inference"
           rm -rf "$tmp"
+          # marian's any_type identifies each type by the address of an empty function (type<T>::id). The linker folds
+          # identical functions (ICF), so different types can share one address, and a value is then read as another type.
+          # On Windows ARM64 that gave a garbage std::string in the model list (the trap in getModelMemoryFromConfig). A static
+          # variable per type has its own address, and the linker does not fold it.
+          anyt="$src/inference/marian-fork/src/3rd_party/any_type.h"
+          sed -i.bak 's|    return reinterpret_cast<id>(&type<T>::id);|    static char tag = 0; return reinterpret_cast<id>(\&tag);|' "$anyt" && rm -f "$anyt.bak"
+          grep -q 'static char tag = 0;' "$anyt" || { echo '::error::any_type was not patched'; exit 1; }
+          # marian's FastOpt (a perfect-hash lookup of the options, built on any_type) sits between the options and every
+          # reader. FASTOPT 0 is marian's own switch back to the plain YAML lookup, which the Linux and x64 builds use in
+          # practice. Every platform gets it, so all builds run the same code.
+          opts="$src/inference/marian-fork/src/common/options.h"
+          sed -i.bak 's|^#define FASTOPT 1 |#define FASTOPT 0 |' "$opts" && rm -f "$opts.bak"
+          grep -q '^#define FASTOPT 0 ' "$opts" || { echo '::error::FASTOPT was not switched off'; exit 1; }
+          # Windows ARM64 only: the allocator and file-read changes for the native engine, in
+          # scripts/patch-windows-arm64-engine.py. Other platforms build Bergamot as it is.
+          if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Windows" ]; then
+            python3 scripts/patch-windows-arm64-engine.py "$src/inference"
+          fi
           git init -q "$src"
           git -C "$src" -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty \
             -m "mozilla/translations eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d (inference/ from the source tarball)"
@@ -100,6 +139,56 @@ jobs:
           # onnxjs supplies the float GEMM of the WASM-compatible sources (USE_WASM_COMPATIBLE_SOURCE, see the engine CMakeLists).
           fetch browsermt/onnxjs 924924b08e9596b41aeebada4a172f026be95f5a "$src/inference/marian-fork/src/3rd_party/onnxjs"
           fetch abhi-agg/eigen-git-mirror fff37f4ca0397af9ed7e04f3bd6b893a1ea2b08e "$src/inference/marian-fork/src/3rd_party/onnxjs/deps/eigen"
+          # ARM64 only. Marian's ARM branch uses Ruy for the float32 products (with its own cpuinfo) and simd_utils for the
+          # NEON math in functional/operators.h. These are the commits that build pins. simd_utils.h calls fesetround
+          # without including <fenv.h>, which GCC does not get from elsewhere (the engine builds with clang anyway).
+          if [ "$RUNNER_ARCH" = "ARM64" ]; then
+            fetch google/ruy 2d950b3bfa7ebfbe7a97ecb44b1cc4da5ac1d6f0 "$src/inference/marian-fork/src/3rd_party/ruy"
+            fetch pytorch/cpuinfo 5916273f79a21551890fd3d56fc5375a78d1598d "$src/inference/marian-fork/src/3rd_party/ruy/third_party/cpuinfo"
+            fetch browsermt/simd_utils d0793d86aea9036a5bc77b9ca7791dff024168ca "$src/inference/marian-fork/src/3rd_party/simd_utils"
+            sed -i '/#include <stdio.h>/a #include <fenv.h>' "$src/inference/marian-fork/src/3rd_party/simd_utils/simd_utils.h"
+          fi
+          # Windows ARM64 (clang-cl). Marian's CMake takes the MSVC branch for clang-cl and passes /flax-vector-conversions,
+          # which clang-cl reads as a file name. clang-cl rejects the GCC form (-Werror makes that fatal). /clang: passes the
+          # clang option through, the same setting (all) that the clang build on Linux gets from the GCC form.
+          if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Windows" ]; then
+            marian_cmake="$src/inference/marian-fork/CMakeLists.txt"
+            sed -i 's#add_compile_options(/flax-vector-conversions)#add_compile_options(/clang:-flax-vector-conversions=all)#' "$marian_cmake"
+            grep -q 'add_compile_options(/clang:-flax-vector-conversions=all)' "$marian_cmake" || { echo '::error::the marian CMake flag was not patched'; exit 1; }
+            # marian's MSVC branch adds /WX (warnings as errors) to its per-target warnings list, and clang-cl reads /WX as
+            # -Werror. clang-cl then fails on newer warnings (sign comparison in fastopt.h and shape.h, spdlog's string and
+            # literal-operator uses), which are not errors with the compilers the project builds with. /WX is removed here
+            # for this build only: warnings stay visible in the log and do not stop the build.
+            sed -i 's#list(APPEND ALL_WARNINGS /WX; /W4;)#list(APPEND ALL_WARNINGS /W4;)#' "$marian_cmake"
+            grep -q 'list(APPEND ALL_WARNINGS /W4;)' "$marian_cmake" || { echo '::error::the marian /WX was not removed'; exit 1; }
+            # Marian and bergamot add /LTCG:incremental to the static library linker flags under MSVC. clang-cl's archiver
+            # (llvm-lib) does not accept it and reads it as a file, so the static library line loses that flag. The EXE
+            # link flags keep it (link.exe accepts it).
+            for cmake_file in "$src/inference/CMakeLists.txt" "$marian_cmake"; do
+              sed -i '/CMAKE_STATIC_LINKER_FLAGS /s# /LTCG:incremental##' "$cmake_file"
+              if grep -q 'CMAKE_STATIC_LINKER_FLAGS .*LTCG' "$cmake_file"; then echo "::error::$cmake_file still has /LTCG in its static linker flags"; exit 1; fi
+            done
+            # sentencepiece's trainer uses -1 as a unicode_script enum value (a sentinel for "no script"). clang-cl in the
+            # runner's Visual Studio rejects that in a constant expression, and no -Wno- option is known to it. The enum has
+            # about 160 values and clang uses 0..255 for it, so 255 is in range, is not a script, and only ever gets compared.
+            trainer="$src/inference/marian-fork/src/3rd_party/sentencepiece/src/trainer_interface.cc"
+            sed -i 's#static_cast<unicode_script::ScriptType>(-1);#static_cast<unicode_script::ScriptType>(255);#' "$trainer"
+            grep -q 'static_cast<unicode_script::ScriptType>(255);' "$trainer" || { echo '::error::the sentencepiece sentinel was not patched'; exit 1; }
+            # simd_utils' sse2neon.h (the ARM NEON shim for the SSE intrinsics) allocates with posix_memalign and frees with free,
+            # and neither exists on Windows. Windows uses _aligned_malloc and _aligned_free, which marian's own aligned.h and
+            # ruy's allocator already use. Only the sse2neon functions change; the Linux build is not affected.
+            sse2neon="$src/inference/marian-fork/src/3rd_party/simd_utils/sse2neon.h"
+            sed -i 's|^#include <stdlib.h>$|#include <stdlib.h>\n#ifdef _WIN32\n#include <malloc.h>\n#endif|' "$sse2neon"
+            sed -i 's|^    if (!posix_memalign(&ptr, align, size))$|#ifdef _WIN32\n    ptr = _aligned_malloc(size, align);\n    if (ptr) return ptr;\n#else\n    if (!posix_memalign(\&ptr, align, size))\n#endif|' "$sse2neon"
+            sed -i 's|^    free(addr);$|#ifdef _WIN32\n    _aligned_free(addr);\n#else\n    free(addr);\n#endif|' "$sse2neon"
+            grep -q '_aligned_malloc(size, align)' "$sse2neon" && grep -q '_aligned_free(addr)' "$sse2neon" && grep -q 'include <malloc.h>' "$sse2neon" || { echo '::error::the sse2neon Windows allocation was not patched'; exit 1; }
+            # ruy (the float32 products on ARM) reads cpuinfo, which has no Windows ARM64 implementation: with cpuinfo off, its
+            # library code is not built, and the link fails on cpuinfo_isa. ruy has its own fallback without cpuinfo (no
+            # optional CPU features, so its baseline ARM64 kernels). That fallback is used here, for Windows ARM64 only.
+            ruy_cmake="$src/inference/marian-fork/src/3rd_party/ruy/ruy/CMakeLists.txt"
+            sed -i 's#set(ruy_5_DRUY_HAVE_CPUINFO "-DRUY_HAVE_CPUINFO")#set(ruy_5_DRUY_HAVE_CPUINFO "")#' "$ruy_cmake"
+            if grep -q -- '-DRUY_HAVE_CPUINFO' "$ruy_cmake"; then echo '::error::ruy still defines RUY_HAVE_CPUINFO'; exit 1; fi
+          fi
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -108,16 +197,89 @@ jobs:
 
       # Windows only: PCRE2 for ssplit comes from vcpkg, built as a static library with the static C runtime (/MT), the
       # same runtime marian and bergamot use. CMAKE_PREFIX_PATH points CMake at it. See tools/atlas-engine/CMakeLists.txt.
+      # The triplet follows the runner's architecture (x64 or arm64).
       - name: Install PCRE2 (Windows)
         if: runner.os == 'Windows'
         run: |
           root=$(cygpath -u "$VCPKG_INSTALLATION_ROOT")
-          "$root/vcpkg.exe" install pcre2:x64-windows-static
-          echo "CMAKE_PREFIX_PATH=$(cygpath -m "$root/installed/x64-windows-static")" >> "$GITHUB_ENV"
+          triplet=x64-windows-static
+          if [ "$RUNNER_ARCH" = "ARM64" ]; then triplet=arm64-windows-static; fi
+          "$root/vcpkg.exe" install "pcre2:$triplet"
+          echo "CMAKE_PREFIX_PATH=$(cygpath -m "$root/installed/$triplet")" >> "$GITHUB_ENV"
 
+      # Windows ARM64: the LLVM tools (clang-cl) come from Chocolatey, as ring needed them in the helper's build. The
+      # runner has no clang-cl of its own, so the step checks it is there.
+      - name: LLVM for clang-cl (Windows arm64 only)
+        if: runner.os == 'Windows' && runner.arch == 'ARM64'
+        shell: pwsh
+        run: |
+          choco install llvm --no-progress -y | Out-Null
+          $bin = "C:\Program Files\LLVM\bin"
+          if (-not (Test-Path "$bin\clang-cl.exe")) { throw "clang-cl was not installed" }
+          Add-Content -Path $env:GITHUB_PATH -Value $bin
+
+      # Windows ARM64: clang-cl needs the MSVC headers and libraries, which Visual Studio's developer shell sets up
+      # (Launch-VsDevShell.ps1, for arm64). The variables it sets go to the rest of the job, and the new PATH entries too.
+      - name: Visual Studio developer environment (Windows arm64 only)
+        if: runner.os == 'Windows' && runner.arch == 'ARM64'
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
+          $vs = & $vswhere -latest -products * -property installationPath
+          if (-not $vs) { throw "Visual Studio was not found" }
+          $script = Join-Path $vs "Common7\Tools\Launch-VsDevShell.ps1"
+          if (-not (Test-Path $script)) { throw "Launch-VsDevShell.ps1 was not found in $vs" }
+          $before = $env:PATH -split ';'
+          & $script -Arch arm64 -HostArch arm64 -SkipAutomaticLocation | Out-Null
+          if (-not $env:INCLUDE -or -not $env:LIB) { throw "the developer environment did not set INCLUDE and LIB" }
+          foreach ($p in ($env:PATH -split ';')) {
+            if ($p -and -not ($before -contains $p)) { Add-Content -Path $env:GITHUB_PATH -Value $p }
+          }
+          foreach ($name in 'INCLUDE', 'LIB', 'LIBPATH', 'VCINSTALLDIR', 'VCToolsInstallDir', 'VCToolsVersion', 'VSINSTALLDIR', 'WindowsSdkDir', 'WindowsSDKVersion', 'UCRTVersion', 'UniversalCRTSdkDir') {
+            $value = [Environment]::GetEnvironmentVariable($name)
+            if ($value) { Add-Content -Path $env:GITHUB_ENV -Value "$name=$value" }
+          }
+
+      # ARM64 Linux builds with clang 18 (preinstalled on the runner image). Marian's NEON code is checked with clang here;
+      # GCC was not retried after the ARM definitions were fixed (see tools/atlas-engine/CMakeLists.txt).
       - name: Configure
         id: configure
-        run: cmake -S tools/atlas-engine -B build/engine -DCMAKE_BUILD_TYPE=Release
+        run: |
+          set -o pipefail
+          compilers=()
+          if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Linux" ]; then
+            compilers=(-DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18)
+          fi
+          # Windows ARM64: Ninja with clang-cl (MSVC's compiler cannot take ruy's inline assembly).
+          if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Windows" ]; then
+            ninja --version
+            # The Visual Studio developer shell puts its own clang-cl first on PATH. This step pins the Chocolatey LLVM
+            # clang-cl instead and records both versions as notices, so the compiler in use is visible even when the job
+            # log cannot be downloaded from the sandbox.
+            choco_clang="C:/Program Files/LLVM/bin/clang-cl.exe"
+            echo "::notice title=clang-cl on PATH::$(command -v clang-cl) $(clang-cl --version | head -n 1)"
+            echo "::notice title=clang-cl pinned::$choco_clang $("$choco_clang" --version | head -n 1)"
+            # The Chocolatey LLVM is an x64 build. On this ARM64 runner it runs under emulation and defaults to an x86_64 target,
+            # so the objects and the ARM64 MSVC libraries disagree (LNK: machine type arm64 conflicts with x64). The target
+            # is set with CMAKE_<LANG>_COMPILER_TARGET, which CMake adds to every compile (marian overwrites CMAKE_CXX_FLAGS).
+            # The engine is still built as a native ARM64 program.
+            compilers=(-G Ninja -DCMAKE_C_COMPILER="$choco_clang" -DCMAKE_CXX_COMPILER="$choco_clang" -DCMAKE_C_COMPILER_TARGET=aarch64-pc-windows-msvc -DCMAKE_CXX_COMPILER_TARGET=aarch64-pc-windows-msvc)
+          fi
+          cmake -S tools/atlas-engine -B build/engine -DCMAKE_BUILD_TYPE=Release "${compilers[@]}" 2>&1 | tee "$RUNNER_TEMP/configure.log"
+
+      # When configure fails, its log tail is written as error annotations (the job log cannot be downloaded from the sandbox).
+      - name: Annotate the configure failure
+        if: failure() && steps.configure.outcome == 'failure'
+        run: |
+          tail -n 60 "$RUNNER_TEMP/configure.log" 2>/dev/null | cut -c1-200 | sed 's/%/%25/g; s/\r//g' > "$RUNNER_TEMP/configure-tail.txt" || true
+          group=""; n=0; groups=0
+          while IFS= read -r line; do
+            group="$group$line%0A"; n=$((n + 1))
+            if [ "$n" -eq 12 ]; then
+              groups=$((groups + 1)); echo "::error title=configure log (end $groups)::$group"; group=""; n=0
+            fi
+          done < "$RUNNER_TEMP/configure-tail.txt"
+          if [ -n "$group" ]; then echo "::error title=configure log (end)::$group"; fi
 
       # The log is kept for the job summary. On Linux and macOS, -k keeps going after an error, so one run lists every
       # failing file instead of only the first one. Windows (MSBuild) stops at the failed project.
@@ -125,16 +287,32 @@ jobs:
         id: build
         run: |
           set -o pipefail
-          cmake --build build/engine --config Release --parallel 4 ${{ runner.os != 'Windows' && '-- -k' || '' }} 2>&1 | tee "$RUNNER_TEMP/engine-build.log"
+          # Windows ARM64: the tools the build uses, first in the log, for when the build fails before any compiler message.
+          if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Windows" ]; then
+            { echo "tools:"; command -v cmake ninja clang-cl link cl || true; cmake --version | head -n 1; ninja --version; } 2>&1 | tee "$RUNNER_TEMP/engine-build.log"
+          fi
+          cmake --build build/engine --config Release --parallel 4 ${{ runner.os != 'Windows' && '-- -k' || '' }} 2>&1 | tee -a "$RUNNER_TEMP/engine-build.log"
 
       # When the build fails, the compiler and linker error lines are also written as error annotations. Annotations can
       # be read without the job log, so the cause shows even when the log cannot be downloaded.
       - name: Annotate the build failure
         if: failure() && steps.build.outcome == 'failure'
         run: |
-          grep -E ': error|error [A-Z]+[0-9]+|LNK[0-9]+|CMake Error|\*\*\* |failed' "$RUNNER_TEMP/engine-build.log" | head -n 60 | while IFS= read -r line; do
-            echo "::error title=engine build::${line//%/%25}"
-          done || true
+          # GitHub keeps at most 10 annotations per step, so the groups below are few and large. The end of the log comes
+          # first: it shows the failing command even when no line matches an error pattern. The job log cannot be
+          # downloaded from the sandbox, so these annotations are the record.
+          tail -n 72 "$RUNNER_TEMP/engine-build.log" 2>/dev/null | cut -c1-200 | sed 's/%/%25/g; s/\r//g' > "$RUNNER_TEMP/build-tail.txt" || true
+          group=""; n=0; groups=0
+          while IFS= read -r line; do
+            group="$group$line%0A"; n=$((n + 1))
+            if [ "$n" -eq 12 ]; then
+              groups=$((groups + 1)); echo "::error title=engine build log (end $groups)::$group"; group=""; n=0
+            fi
+          done < "$RUNNER_TEMP/build-tail.txt"
+          if [ -n "$group" ]; then echo "::error title=engine build log (end)::$group"; fi
+          # The error lines of the log, in one annotation (without the source excerpts that mention GetLastError).
+          errors=$(grep -iE 'error:|fatal|undefined reference|LNK[0-9]+|CMake Error|\*\*\* |FAILED' "$RUNNER_TEMP/engine-build.log" | grep -v 'GetLastError' | cut -c1-200 | head -n 12 | sed 's/%/%25/g; s/\r//g' | tr '\n' '\001' | sed 's/\x01/%0A/g') || true
+          if [ -n "$errors" ]; then echo "::error title=engine build errors::$errors"; fi
 
       - name: Find the program
         id: find
@@ -158,6 +336,8 @@ jobs:
       - name: Translate English to French with the real language pack
         id: smoke
         # The output is kept for the job summary. The step still fails when the test fails (bash runs with pipefail).
+        env:
+          ATLAS_FP32_MODEL_URL: ${{ matrix.fp32_url || '' }}
         run: node scripts/engine-smoke.mjs "${{ steps.find.outputs.path }}" "${{ steps.find.outputs.checker }}" 2>&1 | tee "$RUNNER_TEMP/engine-smoke.log"
 
       # When the test fails, the last lines of its log are also written as error annotations. Annotations can be read
@@ -168,6 +348,29 @@ jobs:
           tail -n 60 "$RUNNER_TEMP/engine-smoke.log" | while IFS= read -r line; do
             echo "::error title=engine smoke test::${line//%/%25}"
           done
+
+      # Timing for the benchmark page (scripts/engine-bench.mjs). It never fails the build: the numbers are an artifact.
+      - name: Time the translations
+        id: bench
+        if: steps.smoke.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: node scripts/engine-bench.mjs "${{ steps.find.outputs.path }}" > "$RUNNER_TEMP/engine-benchmark.json" 2> "$RUNNER_TEMP/engine-benchmark.log"
+
+      - name: Keep the benchmark
+        if: steps.bench.outcome == 'success'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: engine-benchmark-${{ matrix.asset }}
+          path: ${{ runner.temp }}/engine-benchmark.json
+          if-no-files-found: ignore
+
+      - name: Show the benchmark
+        if: steps.bench.outcome == 'success'
+        continue-on-error: true
+        shell: bash
+        run: node scripts/engine-bench-notice.mjs "$RUNNER_TEMP/engine-benchmark.json"
 
       - name: Name the program for the release
         id: name

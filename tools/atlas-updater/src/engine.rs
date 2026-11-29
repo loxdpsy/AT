@@ -71,7 +71,10 @@ pub fn base64_decode(input: &str) -> Option<Vec<u8>> {
 
 /// The name of the engine program for this computer in a GitHub release. None when there is no engine for it.
 pub fn engine_asset_name() -> Option<&'static str> {
-    if cfg!(windows) {
+    if cfg!(all(windows, target_arch = "aarch64")) {
+        // A native Windows ARM64 program (built with clang-cl in engine.yml), not the x64 one run under emulation.
+        Some("atlas-engine-windows-arm64.exe")
+    } else if cfg!(windows) {
         Some("atlas-engine-windows.exe")
     } else if cfg!(target_os = "macos") {
         Some("atlas-engine-macos")
@@ -84,7 +87,9 @@ pub fn engine_asset_name() -> Option<&'static str> {
 
 /// The engine library for this computer in a GitHub release (see enginelib.rs). None when there is no library for it.
 pub fn library_asset_name() -> Option<&'static str> {
-    if cfg!(windows) {
+    if cfg!(all(windows, target_arch = "aarch64")) {
+        Some("atlas-engine-lib-windows-arm64.dll")
+    } else if cfg!(windows) {
         Some("atlas-engine-lib-windows.dll")
     } else if cfg!(target_os = "macos") {
         Some("atlas-engine-lib-macos.dylib")
@@ -112,6 +117,13 @@ pub fn install_from_latest_release(transfer: &Transfer) -> Result<String, String
     let tag = release.get("tag_name").and_then(|v| v.as_str()).ok_or("the latest release has no tag_name")?;
     let version = tag.trim_start_matches(|c: char| c == 'v' || c == 'V').to_string();
     let assets = release.get("assets").and_then(|v| v.as_array()).ok_or("the latest release has no assets")?;
+    // The Linux and macOS packages carry the engine, so a release does not need a separate copy of it.
+    if !assets.iter().any(|a| a.get("name").and_then(|v| v.as_str()) == Some(asset)) {
+        return Err(format!(
+            "This release has no separate offline engine ({}). Install Atlas Helper from the AppImage (Linux) or the DMG (macOS), which include the engine.",
+            asset
+        ));
+    }
     let folder = store::data_dir().join("engine");
     fs::create_dir_all(&folder).map_err(|e| format!("cannot create {}: {}", folder.display(), e))?;
 

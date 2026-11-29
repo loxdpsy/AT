@@ -119,8 +119,59 @@ twpConfig.onReady().then(() => twpI18n.updateUiMessages()).then(() => {
     notice.hidden = !sendsText;
     updateUsage();
     renderMenu();
+    renderStatus();
+    renderServices();
   }
   updateInterface();
+
+  // The status card: the service and the state of this page. The text is in English until a translation exists.
+  function renderStatus() {
+    const [, serviceName] = serviceLogos[currentPageTranslatorService] || serviceLogos.google;
+    const translated = currentPageLanguageState === "translated";
+    $("#statusTitle").textContent = `${text("lblTranslatingWith", "Translating with")} ${serviceName}`;
+    $("#statusSub").textContent = translated ? `${text("lblShowingTranslation", "Showing the translation into")} ${twpLang.codeToLanguage(currentPageLanguage)}` : text("lblOriginalPage", "Original page");
+    $(".statusCard").classList.toggle("isTranslated", translated);
+  }
+
+  // The service list. Only enabled services are listed. A click sets the same choice as the header badge.
+  function renderServices() {
+    const list = $("#serviceList");
+    const enabled = (twpConfig.get("enabledServices") || []).filter(name => serviceLogos[name]);
+    list.replaceChildren(...enabled.map(name => {
+      const [logoSrc, serviceName, isWordmark] = serviceLogos[name];
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "serviceRow";
+      row.setAttribute("role", "radio");
+      row.setAttribute("aria-checked", String(name === currentPageTranslatorService));
+      row.dataset.service = name;
+      const logo = document.createElement("img");
+      logo.src = logoSrc;
+      logo.alt = "";
+      if (isWordmark) logo.classList.add("wordmark");
+      const label = document.createElement("span");
+      label.className = "serviceName";
+      label.textContent = serviceName;
+      const dot = document.createElement("span");
+      dot.className = "radioMark";
+      dot.setAttribute("aria-hidden", "true");
+      row.append(dot, logo, label);
+      row.addEventListener("click", () => chooseService(name));
+      return row;
+    }));
+  }
+
+  function chooseService(name) {
+    if (name === currentPageTranslatorService) return;
+    currentPageTranslatorService = name;
+    twpConfig.set("pageTranslatorService", name);
+    chrome.tabs.query({ active: true, currentWindow: true }, tabs => {
+      twpSendToTab((tabs[0] || {}).id, { action: "swapTranslationService", newServiceName: name }, checkedLastError);
+    });
+    updateInterface();
+  }
+
+  $("#versionText").textContent = `${chrome.runtime.getManifest().name} ${chrome.runtime.getManifest().version}`;
 
   // The menu needs the current site before it can list its rules. It is drawn again once the page is known.
   chrome.tabs.query({
@@ -282,7 +333,13 @@ twpConfig.onReady().then(() => twpI18n.updateUiMessages()).then(() => {
       })
     ]);
 
-    return [siteGroup, langGroup, pageGroup, appGroup].filter(Boolean);
+    const translatorGroup = menuGroup([
+      menuItem(text("btnOpenTranslator", "Translator"), "globe", () => {
+        chrome.tabs.create({ url: chrome.runtime.getURL("/translator/translator.html") }, closePopupAfter);
+      })
+    ]);
+
+    return [translatorGroup, siteGroup, langGroup, pageGroup, appGroup].filter(Boolean);
   }
 
   function menuGroup(items) {
