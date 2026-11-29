@@ -23,7 +23,6 @@
 #include <vector>
 
 #include "common/file_stream.h"
-#include "translator/byte_array_util.h"
 #include "translator/parser.h"
 #include "translator/response.h"
 #include "translator/response_options.h"
@@ -133,11 +132,6 @@ int main(int argc, char **argv) {
     // Not validated, as Firefox's TranslationModel constructor does it. The validator aborts on configs that Firefox
     // accepts, and an abort prints nothing when quiet is on.
     auto options = parseOptionsFromString(modelConfig(fs::path(argv[1])), /*validate=*/false);
-    // DIAGNOSTIC (remove): the model-memory loader, called from this file, before the service reads the same options.
-    {
-      auto diagMemory = getModelMemoryFromConfig(options);
-      std::fprintf(stderr, "diag models loaded: %zu\n", diagMemory.size());
-    }
     std::shared_ptr<TranslationModel> model = service.createCompatibleModel(options);
 
     std::fprintf(protocol, "ready\n");

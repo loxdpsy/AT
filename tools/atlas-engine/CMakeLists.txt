@@ -112,7 +112,9 @@ if(MSVC)
     # Windows ARM64 only: debug info in a PDB, so cdb names the crash frames. The x64 build is not changed.
     if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64|ARM64)$")
       add_compile_options(-gcodeview)
-      set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /DEBUG")
+      # No identical-code folding (ICF) and no unreferenced-code removal (REF): ICF folded functions that are not identical in
+      # meaning (marian's Options::get came back garbage in one translation unit and fine in another), so the reads disagreed.
+      set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} /DEBUG /OPT:NOICF /OPT:NOREF")
     endif()
   endif()
 else()
