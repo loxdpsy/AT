@@ -30,8 +30,14 @@
     </header>
     <p id="fileAccessNotice" class="fileAccessNotice" hidden data-i18n="fileAccessNotice">This is a local file. Allow this extension to read file pages in your browser's extension settings, then reload the page.</p>
 
-    <!-- The options list. It is always shown: site and language rules, page actions, and About. Settings is the gear in the header. -->
-    <div id="menuPanel" class="menuPanel"></div>
+    <!-- The status: which service translates this page and what state the page is in. -->
+    <section class="statusCard" aria-live="polite">
+        <span class="statusDot" aria-hidden="true"></span>
+        <div class="statusText">
+            <strong id="statusTitle">Translating with Google Translate</strong>
+            <span id="statusSub">Original page</span>
+        </div>
+    </section>
 
     <div id="updateBanner" class="updateBanner" role="status" hidden>
         <div class="updateBannerText"><span id="updateText"></span><br /><span id="updateHelp" class="updateHelp"></span></div>
@@ -54,9 +60,22 @@
     <p id="serviceNotice" class="serviceNotice" role="note" hidden></p>
     <p id="serviceUsage" class="serviceUsage" role="status" hidden></p>
 
+    <!-- Choice of the service for this page. The enabled services are listed by the script; the choice is the same one the header badge cycles through. -->
+    <section class="sectionBlock" aria-labelledby="serviceListTitle">
+        <h3 id="serviceListTitle" class="sectionTitle">Translate this page with</h3>
+        <div id="serviceList" class="serviceList" role="radiogroup" aria-labelledby="serviceListTitle"></div>
+    </section>
+
+    <!-- The options list: site and language rules, page actions, and About. Settings is the gear in the header. -->
+    <div id="menuPanel" class="menuPanel"></div>
+
     <div class="popupBody">
         <button type="button" data-i18n="msgImproveTranslation" id="btnImproveTranslation" class="improveButton">Improve translation</button>
     </div>
+    <footer class="popupFooter">
+        <span id="versionText"></span>
+        <span>Open source, MPL-2.0</span>
+    </footer>
     <script src="/lib/polyfill.js"></script>
     <script src="/lib/checkedLastError.js"></script>
     <script src="/lib/stuff.js"></script>
