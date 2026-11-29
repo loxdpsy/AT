@@ -1,6 +1,23 @@
 # Changelog
 
-## Unreleased
+## 0.0.2.7
+
+- Translator developer options, under the panels. "Keep placeholders" (on by default) keeps `{name}`, `{{count}}`, `${x}`,
+  `%s`, `%1$s`, `%(name)s`, HTML tags and `code` exactly as written. A piece whose placeholder does not come back stays in
+  its source language, and the translator says so. "Line by line" translates each non-blank line on its own and keeps the
+  order (for .properties, .srt and changelog lines). JSON is detected by itself: only its string values are translated, the
+  keys, numbers and booleans are kept, and the output is indented with two spaces. "Copy as JSON" copies the translation
+  as a quoted string literal. The options are kept on this computer.
+- Translator: checks for the developer options in tests/unit/devText.test.mjs (placeholders, line mode, JSON, copy formats)
+  and 13 browser checks in tests/browser/translator.mjs.
+- GitHub Pages site: rebuilt with real screenshots of the translator, a tour of its four screens, the twelve features, a
+  developers section, install instructions per system, the facts, and an FAQ. Benchmark numbers appear only when a measured
+  result is published.
+- Privacy policy page on the site (privacy-policy.html), built from docs/privacy-policy.md by tools/docs/build-privacy.py.
+- Engine benchmark: the engine test writes its timing (median, 90th percentile, words per second, the machine and the commit)
+  to the job log and the job summary. The test never fails the build because of the timing.
+- NOTICE.md lists the Bergamot translation engine (MPL-2.0) built from Mozilla's translations project, its dependencies with
+  their licences, and the Windows ARM64 changes applied to Bergamot's source at build time.
 - Windows ARM64: the helper and the offline engine are built as native programs (the engine with clang-cl), not the x64 builds run under emulation. The release packages a Windows ARM64 setup file and a portable program.
 - The language pack list has a filter (all, installed, not installed), a sort order, and a table or cards view. Windows ARM64 is back in the helper's CI build (the OCR runtime moved to tract 0.23).
 - The Atlas Helper window has a new look: a dark theme that reads well, a top bar of tabs, rounded cards, buttons and
@@ -27,9 +44,6 @@
 - Helper: checks for a newer helper, not only a newer extension. It shows "A new version is available, please update" with what is new, and a button to the release page.
 - Atlas Helper starts silently: after install and at sign-in it runs in the tray only, with no window and no console. Its window opens from the tray icon.
 - Read-aloud voices: seven voices for English, Arabic, Chinese and 31 languages in all (Kitten nano 0.2 added for English), with licences and SHA-256 checksums. In the Offline tab, choose a language, tick the voices you want (or select all), and install them: the size and licence are shown first, and each download is checked. The Translator's Listen button uses them.
-
-Not released yet. Changes after 0.0.2.5 are listed here.
-
 - Translator page (toolbar popup menu, "Translator"): translate text as you type, with a language swap, Copy and Save.
   History keeps the newest 100 translations. Saved items stay until you remove them. "Clear history" removes only unsaved items.
 - Translator PDF tab: choose a PDF file or paste its address. The text is read and translated on this computer with the
@@ -48,11 +62,6 @@ Not released yet. Changes after 0.0.2.5 are listed here.
 - PDF translation: the document's language is guessed from its text, and From is set to it. A "Show original text" box shows each paragraph's source.
 - Keyboard command "Open the Translator" (Firefox: Shift+Alt+Y; Chromium: set it at chrome://extensions/shortcuts).
 - Setup page: Save closes the page. When the helper still needs connecting, the note stays for a few seconds first.
-
-## 0.0.2.7
-
-Prepared, not published yet.
-
 - Atlas Helper: the dark theme is readable. The header, the footer and the sidebar follow the theme, so the tab names no longer disappear on a dark background.
 - Atlas Helper: Offline translation has "Install many packs". Choose a language under "Translate to" and install all of its packs at once, or install all packs. The window shows the number of packs and the total size first, and the packs install one after another. A pack that fails is reported, and the others still install.
 - Atlas Helper for Linux: `atlas-updater-linux.AppImage` is one file with the helper and the offline engine. It needs no installation. Start-at-login and the browser connection use the AppImage file, so they keep working after the helper closes.
