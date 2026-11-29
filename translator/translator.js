@@ -188,7 +188,9 @@
 
   function renderHistory() {
     renderList($("savedList"), history.filter(e => e.saved), $("savedEmpty"));
-    renderList($("historyList"), history, $("historyEmpty"));
+    const query = $("historySearch").value.trim().toLowerCase();
+    const matches = query ? history.filter(e => `${e.text} ${e.translation}`.toLowerCase().includes(query)) : history;
+    renderList($("historyList"), matches, $("historyEmpty"));
   }
 
   function showEntry(entry) {
@@ -196,10 +198,58 @@
     setLanguages(entry.source, entry.target);
     shown = { text: entry.text, translation: entry.translation, source: entry.source, target: entry.target };
     $("output").textContent = entry.translation;
-    $("count").textContent = `${entry.text.length} / ${LIMIT}`;
+    updateCount(entry.text);
     status("");
     setTab("text");
     updateButtons();
+  }
+
+  // "36 / 5000 · 6 words" under the input.
+  function updateCount(raw) {
+    const words = raw.trim() ? raw.trim().split(/\s+/).length : 0;
+    $("count").textContent = `${raw.length} / ${LIMIT} · ${words} ${words === 1 ? "word" : "words"}`;
+  }
+
+  // Saves a text file through a temporary link (the same way the PDF tab does).
+  function downloadFile(name, mime, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: `${mime};charset=utf-8` }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // A CSV cell: quoted, with quotes doubled. A cell that starts with = + - @ is prefixed so a spreadsheet does not run it.
+  function csvCell(value) {
+    let text = String(value == null ? "" : value);
+    if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+    return `"${text.replace(/"/g, '""')}"`;
+  }
+
+  function exportHistory(kind) {
+    if (!history.length) {
+      status(t("msgNothingToExport", "There is nothing in the history to export yet."), true);
+      return;
+    }
+    if (kind === "json") {
+      const rows = history.map(e => ({ time: new Date(e.time).toISOString(), saved: !!e.saved, source: e.source, target: e.target, text: e.text, translation: e.translation }));
+      downloadFile("translator-history.json", "application/json", JSON.stringify(rows, null, 2));
+      return;
+    }
+    const lines = ["time,saved,source,target,text,translation"];
+    for (const e of history) {
+      lines.push([new Date(e.time).toISOString(), e.saved ? "yes" : "no", e.source, e.target, e.text, e.translation].map(csvCell).join(","));
+    }
+    downloadFile("translator-history.csv", "text/csv", lines.join("\r\n") + "\r\n");
+  }
+
+  // The dark-mode button writes the same preference as the settings page (lib/theme.js).
+  function syncTheme() {
+    const dark = document.documentElement.classList.contains("dark");
+    $("btnTheme").setAttribute("aria-pressed", String(dark));
   }
 
   function translate() {
@@ -207,7 +257,7 @@
     const text = raw.trim();
     const source = $("sourceLang").value;
     const target = $("targetLang").value;
-    $("count").textContent = `${raw.length} / ${LIMIT}`;
+    updateCount(raw);
     chrome.storage.local.set({ [LANG_KEY]: { source, target } });
     if (!text) {
       shown = null;
@@ -300,7 +350,7 @@
   });
 
   $("input").addEventListener("input", () => {
-    $("count").textContent = `${$("input").value.length} / ${LIMIT}`;
+    updateCount($("input").value);
     scheduleTranslate();
   });
   $("input").addEventListener("keydown", event => {
@@ -366,6 +416,34 @@
     renderHistory();
     updateButtons();
   });
+  $("btnDownload").addEventListener("click", () => {
+    if (shown) downloadFile(`translation-${shown.target}.txt`, "text/plain", shown.translation);
+  });
+  $("btnTheme").addEventListener("click", () => {
+    const dark = document.documentElement.classList.contains("dark");
+    if (window.twpTheme) twpTheme.set(dark ? "no" : "yes");
+    else document.documentElement.classList.toggle("dark", !dark);
+    syncTheme();
+  });
+  $("historySearch").addEventListener("input", renderHistory);
+  $("btnExportJson").addEventListener("click", () => exportHistory("json"));
+  $("btnExportCsv").addEventListener("click", () => exportHistory("csv"));
+  // Alt plus a letter, matched by the physical key, so it works on every keyboard layout.
+  document.addEventListener("keydown", event => {
+    if (!event.altKey || event.ctrlKey || event.metaKey) return;
+    const actions = {
+      KeyS: () => $("btnSave").click(),
+      KeyC: () => $("btnCopy").click(),
+      KeyX: () => $("btnSwap").click(),
+      KeyL: () => $("btnListenOutput").click()
+    };
+    const run = actions[event.code];
+    if (run) {
+      event.preventDefault();
+      run();
+    }
+  });
+  syncTheme();
   $("tabText").addEventListener("click", () => setTab("text"));
   $("tabPdf").addEventListener("click", () => setTab("pdf"));
   $("tabHistory").addEventListener("click", () => setTab("history"));

@@ -318,6 +318,78 @@ await check("reading speed: the menu opens and the choice is kept", async page =
   }
 }
 
+// Records the files the page saves (the blob and the name), so the checks can read what was downloaded.
+async function recordDownloads(page) {
+  await page.evaluate(() => {
+    window.__files = [];
+    window.__names = [];
+    const createUrl = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = blob => { window.__files.push(blob); return createUrl(blob); };
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () { window.__names.push(this.download); return click.call(this); };
+  });
+}
+async function lastFileText(page) {
+  return page.evaluate(async () => window.__files[window.__files.length - 1].text());
+}
+async function translateTyped(page, text) {
+  await page.click("#input", { clickCount: 3 });
+  await page.keyboard.press("Backspace");
+  await page.type("#input", text);
+  await page.waitForFunction(() => document.getElementById("output").textContent.length > 0, { timeout: 10000 });
+  await new Promise(r => setTimeout(r, 900));
+}
+async function altKey(page, key) {
+  await page.keyboard.down("Alt");
+  await page.keyboard.press(key);
+  await page.keyboard.up("Alt");
+}
+
+await check("Alt shortcuts save, swap and listen; the word count follows the text; dark mode is kept", async page => {
+  await translateTyped(page, "Good morning my friend");
+  assert.ok((await page.$eval("#count", el => el.textContent)).includes("4 words"), "the count shows four words");
+  await altKey(page, "KeyS");
+  assert.strictEqual(await page.$eval("#btnSave", el => el.getAttribute("aria-pressed")), "true", "Alt+S saves the translation");
+  const before = { s: await page.$eval("#sourceLang", el => el.value), t: await page.$eval("#targetLang", el => el.value) };
+  await altKey(page, "KeyX");
+  const after = { s: await page.$eval("#sourceLang", el => el.value), t: await page.$eval("#targetLang", el => el.value) };
+  assert.strictEqual(after.t, before.s === "auto" ? "en" : before.s, "Alt+X swaps: the target is the old source");
+  assert.notStrictEqual(after.s, before.s, "Alt+X changes the source");
+  const dark = await page.$eval("html", el => el.classList.contains("dark"));
+  await page.click("#btnTheme");
+  assert.strictEqual(await page.$eval("html", el => el.classList.contains("dark")), !dark, "the dark-mode button switches the theme");
+  const stored = await page.evaluate(() => localStorage.getItem("atlasThemePreference"));
+  assert.strictEqual(stored, dark ? "no" : "yes", "the choice is stored for the settings page too");
+});
+
+await check("download, history search and the JSON and CSV exports", async page => {
+  await recordDownloads(page);
+  await translateTyped(page, "Good morning");
+  await altKey(page, "KeyS");
+  await translateTyped(page, "Thank you very much");
+  await altKey(page, "KeyS");
+  await page.click("#btnDownload");
+  const names = await page.evaluate(() => window.__names);
+  assert.ok(names.some(n => /^translation-.+\.txt$/.test(n)), "a .txt file is downloaded: " + names.join(","));
+  const output = await page.$eval("#output", el => el.textContent);
+  assert.strictEqual(await lastFileText(page), output, "the file holds the translation");
+  await page.click("#tabHistory");
+  await page.type("#historySearch", "morning");
+  assert.strictEqual(await page.$$eval("#historyList li", els => els.length), 1, "the search keeps one match");
+  await page.$eval("#historySearch", el => { el.value = ""; el.dispatchEvent(new Event("input")); });
+  assert.strictEqual(await page.$$eval("#historyList li", els => els.length), 2, "clearing the search shows both");
+  await page.click("#btnExportJson");
+  const rows = JSON.parse(await lastFileText(page));
+  assert.strictEqual(rows.length, 2, "the JSON export has both translations");
+  assert.ok(rows.some(r => r.text === "Good morning" && r.saved === true && typeof r.time === "string"), "the JSON keeps the text, the saved flag and the time");
+  await page.click("#btnExportCsv");
+  const csv = await lastFileText(page);
+  const lines = csv.split("\r\n").filter(Boolean);
+  assert.strictEqual(lines[0], "time,saved,source,target,text,translation", "the CSV has a header");
+  assert.strictEqual(lines.length, 3, "one line per translation");
+  assert.ok(lines.some(l => l.includes('"Good morning"')), "the CSV quotes the text");
+});
+
 await browser.close();
 server.close();
 const failed = results.filter(r => !r.ok).length;

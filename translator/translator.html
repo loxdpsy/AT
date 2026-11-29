@@ -14,10 +14,11 @@
             <span>Translator</span>
         </div>
         <nav class="tabs" role="tablist" aria-label="Translator sections">
-            <button type="button" id="tabText" class="tab selected" role="tab" aria-selected="true" aria-controls="panelText">Text</button>
-            <button type="button" id="tabPdf" class="tab" role="tab" aria-selected="false" aria-controls="panelPdf">PDF</button>
-            <button type="button" id="tabHistory" class="tab" role="tab" aria-selected="false" aria-controls="panelHistory">History</button>
+            <button type="button" id="tabText" class="tab selected" role="tab" aria-selected="true" aria-controls="panelText"><span class="tabIcon" data-icon="text" aria-hidden="true"></span>Text</button>
+            <button type="button" id="tabPdf" class="tab" role="tab" aria-selected="false" aria-controls="panelPdf"><span class="tabIcon" data-icon="doc" aria-hidden="true"></span>PDF</button>
+            <button type="button" id="tabHistory" class="tab" role="tab" aria-selected="false" aria-controls="panelHistory"><span class="tabIcon" data-icon="clock" aria-hidden="true"></span>History</button>
         </nav>
+        <button type="button" id="btnTheme" class="themeButton" aria-pressed="false" aria-label="Dark mode" title="Dark mode" data-icon="moon"></button>
     </header>
 
     <main class="page">
@@ -69,13 +70,21 @@
                             </span>
                         </span>
                         <span class="footActions">
-                            <button type="button" id="btnCopy" class="linkButton">Copy</button>
-                            <button type="button" id="btnSave" class="linkButton" aria-pressed="false">Save</button>
+                            <button type="button" id="btnCopy" class="linkButton" title="Copy (Alt+C)">Copy</button>
+                            <button type="button" id="btnDownload" class="linkButton" title="Download as a text file">Download .txt</button>
+                            <button type="button" id="btnSave" class="linkButton" aria-pressed="false" title="Save (Alt+S)">Save</button>
                         </span>
                     </div>
                 </div>
             </div>
             <p id="status" class="status" role="status"></p>
+            <ul class="shortcuts" aria-label="Keyboard shortcuts">
+                <li><kbd>Ctrl</kbd> + <kbd>Enter</kbd> translate now</li>
+                <li><kbd>Alt</kbd> + <kbd>X</kbd> swap languages</li>
+                <li><kbd>Alt</kbd> + <kbd>S</kbd> save</li>
+                <li><kbd>Alt</kbd> + <kbd>C</kbd> copy</li>
+                <li><kbd>Alt</kbd> + <kbd>L</kbd> listen</li>
+            </ul>
             <p class="muted small">Translations use the text service chosen in the extension settings. Each translation is saved in History on this computer.</p>
         </section>
 
@@ -116,6 +125,11 @@
             <div class="historyHead">
                 <h2>History</h2>
                 <button type="button" id="btnClearHistory" class="linkButton">Clear history</button>
+            </div>
+            <div class="historyTools">
+                <label class="search"><span class="iconSlot" data-icon="search" aria-hidden="true"></span><input id="historySearch" type="search" placeholder="Search history" aria-label="Search history"></label>
+                <button type="button" id="btnExportJson" class="ghostButton">Export JSON</button>
+                <button type="button" id="btnExportCsv" class="ghostButton">Export CSV</button>
             </div>
             <ul id="historyList" class="items"></ul>
             <p id="historyEmpty" class="muted">Translations you make appear here.</p>
