@@ -1,6 +1,6 @@
 // The GitHub Pages site in docs/ (published from main, /docs): its pages, links and images, and the web page address
-// that the helper's About tab and the README use. Pages turns docs/privacy-policy.md into privacy-policy.html, so a
-// link to the .html name is accepted when the .md source exists.
+// that the helper's About tab and the README use. GitHub Pages copies a .md file without front matter as plain text,
+// so docs/privacy-policy.html is built from docs/privacy-policy.md by tools/docs/build-privacy.py.
 import { readFileSync, existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import assert from "node:assert/strict";
@@ -80,4 +80,15 @@ test("the page has no placeholder text", () => {
 test("the site folder has the pages the links point to", () => {
   const files = readdirSync(docs);
   for (const f of ["index.html", "privacy-policy.md", "icon-128.png"]) assert.ok(files.includes(f), `${f} is missing`);
+});
+
+test("the privacy policy page is built from its markdown and linked from the home page", () => {
+  const page = readFileSync(join(docs, "privacy-policy.html"), "utf8");
+  const md = readFileSync(join(docs, "privacy-policy.md"), "utf8");
+  const mdHeadings = md.split("\n").filter((l) => /^#{1,2} /.test(l)).map((l) => l.replace(/^#+ /, ""));
+  const pageHeadings = [...page.matchAll(/<h[12]>([^<]*)<\/h[12]>/g)].map((m) => m[1]);
+  assert.deepEqual(pageHeadings, mdHeadings.map((h) => h.replace(/&/g, "&amp;")), "headings match the markdown");
+  assert.ok(page.includes("<table>"), "the services table is in the page");
+  assert.doesNotMatch(page, /\*\*|\]\(https?:/, "no markdown syntax is left in the page");
+  assert.ok(html.includes('href="privacy-policy.html"'), "the home page links to the privacy policy");
 });

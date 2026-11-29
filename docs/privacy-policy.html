@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy policy: Atlas Translation</title>
+  <meta name="description" content="What Atlas Translation stores, what it sends, and to which services. No accounts, no analytics, no telemetry.">
+  <meta property="og:title" content="Privacy policy: Atlas Translation">
+  <meta property="og:url" content="https://loxdpsy.github.io/AT/privacy-policy.html">
+  <link rel="canonical" href="https://loxdpsy.github.io/AT/privacy-policy.html">
+  <link rel="icon" href="icon-128.png">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6fa; --card: #ffffff; --ink: #161a22; --ink-2: #434956; --muted: #5b6372;
+      --line: #dfe3ea; --blue: #1f63d6; --soft: #e8f0fe; --out: #f3f6fb;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f131b; --card: #171c26; --ink: #eef1f6; --ink-2: #c3cad6; --muted: #a3acbb;
+        --line: #2a3242; --blue: #8ab4f8; --soft: #1f2d4a; --out: #121722;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.6; }
+    a { color: var(--blue); }
+    .wrap { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+    header { background: var(--card); border-bottom: 1px solid var(--line); }
+    header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; }
+    header a.brand { color: var(--ink); font-weight: 700; text-decoration: none; }
+    header nav a { color: var(--ink-2); text-decoration: none; margin-left: 18px; font-size: 15px; }
+    header nav a:hover { color: var(--blue); }
+    main { padding: 36px 0 56px; }
+    h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
+    h2 { font-size: 21px; margin: 36px 0 10px; padding-top: 6px; border-top: 1px solid var(--line); }
+    p, li { color: var(--ink-2); }
+    .updated { color: var(--muted); font-size: 15px; margin: 0 0 24px; }
+    ul { padding-left: 22px; }
+    li { margin: 6px 0; }
+    code { background: var(--out); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; font-size: 0.92em; overflow-wrap: anywhere; }
+    .table-wrap { overflow-x: auto; margin: 14px 0 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+    table { border-collapse: collapse; width: 100%; font-size: 15px; }
+    th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    th { background: var(--out); color: var(--ink); font-weight: 650; }
+    tr:last-child td { border-bottom: 0; }
+    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; padding: 24px 0 40px; }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="index.html">Atlas Translation</a>
+      <nav aria-label="Main"><a href="index.html#translator">Translator</a><a href="index.html#install">Install</a><a href="https://github.com/loxdpsy/AT">GitHub</a></nav>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+<h1>Privacy policy for Atlas Translation</h1>
+<p class="updated">Last updated: 2026-11-24. Applies to Atlas Translation version 0.0.1.0 and later.</p>
+<p>This policy describes what the Atlas Translation browser extension does with your data. It is written for people who install the extension and for the stores that list it (Microsoft Edge Add-ons, Firefox Add-ons).</p>
+<h2>Summary</h2>
+<ul>
+<li>The extension has <strong>no accounts, no analytics, and no telemetry</strong>. The project's maintainers do not receive your browsing data, your text, or your settings.</li>
+<li>Text is sent to a translation service <strong>only when you ask for a translation</strong>: a whole page, a selection, or a word.</li>
+<li>Your settings, API keys, and translation cache are stored <strong>only on your computer</strong>, in the browser's extension storage.</li>
+<li>Each translation service you choose handles the text under its own privacy policy.</li>
+</ul>
+<h2>Who is responsible</h2>
+<p>Atlas Translation is maintained by its repository owner at <a href="https://github.com/loxdpsy/AT">https://github.com/loxdpsy/AT</a>. It is a modified fork of <em>TWP - Translate Web Pages</em> by FilipePS (MPL-2.0). For privacy questions, open a GitHub issue. For security problems, use the private reporting option described in the README. Do not put private information in a public issue.</p>
+<h2>Data the extension handles</h2>
+<p><strong>Text you ask to translate.</strong> When you translate a page, a selection, or a word, the extension sends that text to the translation service you selected in <em>Translations</em>. It does not send text anywhere else.</p>
+<p><strong>Language and site choices.</strong> Your target language, "always translate" lists, and similar choices are kept on your computer.</p>
+<p><strong>API keys.</strong> If you enter a DeepL API key, it is kept on your computer. It is sent only to DeepL (<code>api.deepl.com</code> or <code>api-free.deepl.com</code>), to translate text or to check the key.</p>
+<p><strong>LibreTranslate server address.</strong> If you use a LibreTranslate server, the extension sends your text to the address you entered.</p>
+<p><strong>Translation cache.</strong> The extension keeps recent translations on your computer, so repeated text does not need another request. You can clear the cache in <em>Storage</em> in the settings. Removing the extension deletes the cache and all settings.</p>
+<p><strong>Page addresses (hostnames).</strong> The extension reads the hostname of the page you are on to apply your per-site settings. This happens on your computer. The hostname is not sent to the maintainers or to any service.</p>
+<p><strong>Permission for PDF detection.</strong> The extension reads each page's <code>Content-Type</code> header so it can recognise PDFs. It does not change or block requests.</p>
+<h2>Services that receive data</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Service</th><th scope="col">When</th><th scope="col">What is sent</th><th scope="col">Their policy</th></tr></thead><tbody><tr><td>Google Translate (<code>translate.googleapis.com</code>)</td><td>You choose Google and translate text</td><td>The text to translate and the language pair</td><td><a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a></td></tr><tr><td>Microsoft Bing Translator (<code>edge.microsoft.com</code>)</td><td>You choose Bing and translate text</td><td>The text to translate and the language pair</td><td><a href="https://privacy.microsoft.com/privacystatement">https://privacy.microsoft.com/privacystatement</a></td></tr><tr><td>Yandex Translate (<code>translate.yandex.net</code>, <code>translate.yandex.com</code>)</td><td>You choose Yandex and translate text</td><td>The text to translate and the language pair</td><td><a href="https://yandex.com/legal/privacy/">https://yandex.com/legal/privacy/</a></td></tr><tr><td>Yandex session lookup (<code>translated.turbopages.org</code>)</td><td>Yandex is used for the first time, and then from time to time</td><td>A request for a public page. No text you translate is sent.</td><td><a href="https://yandex.com/legal/privacy/">https://yandex.com/legal/privacy/</a></td></tr><tr><td>DeepL (<code>api.deepl.com</code>, <code>api-free.deepl.com</code>)</td><td>You choose DeepL and translate text, or check your key</td><td>The text to translate, the language pair, and your API key</td><td><a href="https://www.deepl.com/privacy">https://www.deepl.com/privacy</a></td></tr><tr><td>Your LibreTranslate server</td><td>You choose LibreTranslate</td><td>The text to translate and the language pair</td><td>Set by whoever runs that server</td></tr><tr><td>PDF helper sites (<code>pdf.translatewebpages.org</code>, <code>pdftohtml.translatewebpages.org</code>, <code>onlinedoctranslator.com</code>)</td><td>You choose <em>Translate PDF</em> and then a helper</td><td>The file you upload or the address you give</td><td>Each site's own policy. These sites are not run by this project.</td></tr></tbody></table></div>
+<p>The extension does not send data to any other service. Its code ships inside the package and it does not load code from the internet while it runs.</p>
+<p>The project's GitHub workflows (release builds and the update check) run on GitHub, not in your browser. They are not part of the extension.</p>
+<h2>Permissions</h2>
+<ul>
+<li><code>&lt;all_urls&gt;</code>: lets the extension translate any page you open.</li>
+<li><code>activeTab</code> and <code>contextMenus</code>: the toolbar button and the right-click menu.</li>
+<li><code>storage</code>: settings, keys, and the cache.</li>
+<li><code>webRequest</code>: reads the <code>Content-Type</code> header to detect PDFs. It does not change or block requests.</li>
+<li><code>offscreen</code> (Chromium only): plays text-to-speech audio.</li>
+<li><code>webNavigation</code> (optional): asked for only when you turn on <em>Automatically translate when clicking a link</em>.</li>
+</ul>
+<h2>Keeping your data safe</h2>
+<ul>
+<li>Keep your DeepL key private. Anyone who has it can use your quota. If it leaks, revoke it in your DeepL account and create a new one.</li>
+<li>Do not upload confidential documents to the PDF helper sites. Those files go to the sites, not through the extension.</li>
+</ul>
+<h2>Your choices</h2>
+<ul>
+<li>You can choose which translation service to use, or turn a service off.</li>
+<li>You can clear the translation cache in <em>Storage</em>.</li>
+<li>You can remove the extension at any time. This deletes all data the extension stored on your computer.</li>
+<li>You can use the extension without giving any API key. Google, Bing, and Yandex do not need one.</li>
+</ul>
+<h2>Children</h2>
+<p>The extension is not directed at children under 13, and it does not collect information from anyone.</p>
+<h2>Changes to this policy</h2>
+<p>When the extension's data handling changes, this file is updated and the change is noted in CHANGELOG.md.</p>
+<h2>Contact</h2>
+<p>Open a GitHub issue at <a href="https://github.com/loxdpsy/AT/issues">https://github.com/loxdpsy/AT/issues</a> for general questions. Use GitHub's private vulnerability reporting for security problems.</p>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a href="index.html">Atlas Translation</a> &middot; <a href="https://github.com/loxdpsy/AT">GitHub</a> &middot; <a href="https://github.com/loxdpsy/AT/issues">Issues</a> &middot; Open source, MPL-2.0
+    </div>
+  </footer>
+</body>
+</html>
