@@ -342,6 +342,27 @@ jobs:
           echo "int8 smoke exit $code"
           tail -n 12 "$RUNNER_TEMP/int8-smoke.log" | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' > "$RUNNER_TEMP/int8-tail.txt"
           echo "::notice title=engine int8 pack exit $code::$(cat "$RUNNER_TEMP/int8-tail.txt" | cut -c1-3000)"
+          # Page heap (gflags /full): an overflow is caught at the write, not where the memory is freed. Then cdb shows
+          # the write. Page heap is turned off again at the end of this step.
+          gflags=$(find "/c/Program Files (x86)/Windows Kits" -iname gflags.exe 2>/dev/null | grep -i arm64 | head -n 1 || true)
+          cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | grep -i arm64 | head -n 1 || true)
+          name=$(basename "$exe")
+          if [ -n "$gflags" ] && [ -n "$cdb" ]; then
+            "$gflags" /p /enable "$name" /full > "$RUNNER_TEMP/gflags.log" 2>&1
+            echo "::notice title=engine page heap::enable exit $? ($(tr -d '\r' < "$RUNNER_TEMP/gflags.log" | head -n 3 | tr '\n' ' ' | sed 's/%/%25/g' | cut -c1-300))"
+            ATLAS_FP32_MODEL_URL="" ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack-int8" node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/pageheap-smoke.log" 2>&1
+            echo "::notice title=engine page heap smoke::exit $? $(tail -n 2 "$RUNNER_TEMP/pageheap-smoke.log" | tr -d '\r' | sed 's/%/%25/g' | tr '\n' ' ' | cut -c1-300)"
+            if [ -f "$RUNNER_TEMP/pack-int8/model.enfr.intgemm.alphas.bin" ]; then
+              "$cdb" -g -y "$(cygpath -w "$(dirname "$exe")")" -c ".lines -e; kv 40; r; q" "$exe" "$RUNNER_TEMP/pack-int8" > "$RUNNER_TEMP/cdb-pageheap.log" 2>&1 < /dev/null || true
+              pstack=$(grep -E 'atlas_engine!|\.cpp|\.hpp|\.h ?\(|\.h$|ntdll!|KERNEL32|Access violation|ExceptionAddress|c0000005|c000001d' "$RUNNER_TEMP/cdb-pageheap.log" | head -n 16 | cut -c1-200 | sed 's/%/%25/g; s/\r//g' | awk 'BEGIN{ORS="%0A"}{print}') || true
+              echo "::notice title=engine page heap stack::${pstack:-none}"
+              pregs=$(grep -E '^(x[0-9]+|pc|sp|lr|fp|cpsr)[ =]|^ *(x[0-9]+|pc|sp)=' "$RUNNER_TEMP/cdb-pageheap.log" | tr -d '\r' | head -n 8 | cut -c1-200 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}') || true
+              echo "::notice title=engine page heap registers::${pregs:-none}"
+            fi
+            "$gflags" /p /disable "$name" > /dev/null 2>&1 || true
+          else
+            echo "::notice title=engine page heap::gflags or cdb not found"
+          fi
           exit 0
 
       - name: Translate English to French with the real language pack
