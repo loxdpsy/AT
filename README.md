@@ -83,6 +83,15 @@ Firefox for Android: install from addons.mozilla.org once the store listing is p
 
 When the add-on is listed on addons.mozilla.org, the workflow sends a build without `update_url`, because AMO refuses that key on listed add-ons. Listed updates come from AMO.
 
+### Optional: NVIDIA riva-translate-1.6b (not connected yet)
+
+Atlas does not connect to `riva-translate-1.6b` yet. If you want to test it, the route most people use is NVIDIA's
+hosted trial, which needs an API key from [build.nvidia.com](https://build.nvidia.com/nvidia/riva-translate-1_6b):
+
+- The hosted endpoint is a **trial**. NVIDIA records the inputs and outputs you send, for its product improvement. Do not send private text.
+- Use is governed by the NVIDIA API Trial Terms and the NVIDIA AI Foundation Models Community License. That licence lets a downloadable model run in production only through NVIDIA NIM with an AI Enterprise subscription, with exceptions for RTX or GeForce PCs and for listed models run locally inside an application (section 1.2). Check that section before any use beyond personal testing.
+- Running the model yourself needs an NVIDIA GPU and an NGC key. The NGC container for it is marked End of Support.
+
 ## Desktop helper (Atlas Helper)
 
 The helper is a small desktop program (Windows, macOS, Linux) written in Rust, in `tools/atlas-updater`. It is
@@ -125,7 +134,7 @@ extension zip. See [tools/atlas-updater/README.md](tools/atlas-updater/README.md
   with SHA-256. The engine runs on this computer; the picture is sent only to the helper on 127.0.0.1. Install either in the
   Offline tab. The Tesseract engine and more languages are not added yet.
 - **Listen in the Translator** uses an installed helper voice when the runtime and a voice for the language are installed (the Offline tab). Otherwise the computer's voices are used. Other parts of the extension do not use the helper's voices yet.
-  Piper's phonemizer is espeak-ng (GPL-3.0). A licence review is needed before any release that ships the voices.
+  Piper's phonemizer is espeak-ng (GPL-3.0). The espeak-ng data stays in the voice archives unchanged, and the GPL-3.0 text is in [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt).
 
 ## Build from source
 
