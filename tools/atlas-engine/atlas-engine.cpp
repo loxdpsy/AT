@@ -13,6 +13,7 @@
 // the replies.
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <exception>
 #include <filesystem>
 #include <fstream>
@@ -132,6 +133,19 @@ int main(int argc, char **argv) {
     // Not validated, as Firefox's TranslationModel constructor does it. The validator aborts on configs that Firefox
     // accepts, and an abort prints nothing when quiet is on.
     auto options = parseOptionsFromString(modelConfig(fs::path(argv[1])), /*validate=*/false);
+    // DIAGNOSTIC (remove when the Windows ARM64 trap is fixed): the model list as Marian reads it, to ATLAS_CONFIG_DUMP.
+    if (const char *dump = std::getenv("ATLAS_CONFIG_DUMP")) {
+      if (FILE *f = std::fopen(dump, "w")) {
+        const std::string config = modelConfig(fs::path(argv[1]));
+        std::fprintf(f, "config:\n%s\n", config.c_str());
+        auto models = options->get<std::vector<std::string>>("models");
+        std::fprintf(f, "models %zu\n", models.size());
+        for (const auto &m : models) {
+          std::fprintf(f, "size %zu cap %zu data %p first %.40s\n", m.size(), m.capacity(), static_cast<const void *>(m.data()), m.c_str());
+        }
+        std::fclose(f);
+      }
+    }
     std::shared_ptr<TranslationModel> model = service.createCompatibleModel(options);
 
     std::fprintf(protocol, "ready\n");
