@@ -116,42 +116,10 @@ jobs:
           opts="$src/inference/marian-fork/src/common/options.h"
           sed -i.bak 's|^#define FASTOPT 1 |#define FASTOPT 0 |' "$opts" && rm -f "$opts.bak"
           grep -q '^#define FASTOPT 0 ' "$opts" || { echo '::error::FASTOPT was not switched off'; exit 1; }
-          # DIAGNOSTIC (remove): step-by-step log of the model list in getModelMemoryFromConfig, to diag-models.txt.
-          bau="$src/inference/src/translator/byte_array_util.cpp"
-          node -e '
-            const fs = require("fs");
-            const f = process.argv[1];
-            let s = fs.readFileSync(f, "utf8");
-            const anchor = "  auto models = options->get<std::vector<std::string>>(\"models\");\n";
-            if (!s.includes(anchor)) { console.error("anchor not found"); process.exit(1); }
-            const helper = "  auto diagLog = [&](const char* tag, size_t a, size_t b) { FILE* d = std::fopen(\"diag-models.txt\", \"a\"); if (d) { std::fprintf(d, \"%s a=%zu b=%zu\\n\", tag, a, b); std::fclose(d); } };\n  { FILE* d = std::fopen(\"diag-models.txt\", \"w\"); if (d) { std::fprintf(d, \"sizeof(std::string)=%zu n=%zu\\n\", sizeof(std::string), models.size()); std::fclose(d); } }\n";
-            s = "#include <cstdio>\n#include <cstring>\n" + s.replace(anchor, anchor + helper);
-            const loop = "    const auto model = models[i];\n";
-            if (!s.includes(loop)) { console.error("loop anchor not found"); process.exit(1); }
-            s = s.replace(loop, "    diagLog(\"loop-start i\", i, models[i].size());\n#if defined(_WIN32) && defined(_M_ARM64)\n    const std::string& model = models[i];\n#else\n" + loop + "#endif\n" + "    diagLog(\"after-copy i\", i, model.size());\n");
-            const isb = "    if (marian::io::isBin(model)) {\n";
-            if (!s.includes(isb)) { console.error("isBin anchor not found"); process.exit(1); }
-            s = s.replace(isb, "    diagLog(\"before-isBin\", i, model.size());\n#if defined(_WIN32) && defined(_M_ARM64)\n    if (model.size() >= 4 && std::memcmp(model.data() + model.size() - 4, \".bin\", 4) == 0) {\n#else\n    if (marian::io::isBin(model)) {\n#endif\n");
-            const load = "      modelMemories[i] = loadFileToMemory(model, 256);\n";
-            if (!s.includes(load)) { console.error("load anchor not found"); process.exit(1); }
-            s = s.replace(load, "      diagLog(\"in-bin-branch\", i, model.size());\n" + load);
-            const lfA = "AlignedMemory loadFileToMemory(const std::string& path, size_t alignment) {\n";
-            if (!s.includes(lfA)) { console.error("loadFile anchor not found"); process.exit(1); }
-            s = s.replace(lfA, lfA + "#if defined(_WIN32) && defined(_M_ARM64)\n  FILE* wf = std::fopen(path.c_str(), \"rb\");\n  ABORT_IF(!wf, \"Failed opening file stream: {}\", path);\n  std::fseek(wf, 0, SEEK_END);\n  const size_t wsize = static_cast<size_t>(std::ftell(wf));\n  std::rewind(wf);\n  AlignedMemory wmem(wsize, alignment);\n  const size_t wread = std::fread(reinterpret_cast<char*>(wmem.begin()), 1, wsize, wf);\n  std::fclose(wf);\n  ABORT_IF(wread != wsize, \"Error reading file {}\", path);\n  return wmem;\n#else\n");
-            const lfB = "  ABORT_IF(alignedMemory.size() != fileSize, \"Error reading file {}\", path);\n  return alignedMemory;\n}\n";
-            if (!s.includes(lfB)) { console.error("loadFile end anchor not found"); process.exit(1); }
-            s = s.replace(lfB, "  ABORT_IF(alignedMemory.size() != fileSize, \"Error reading file {}\", path);\n  return alignedMemory;\n#endif\n}\n");
-            fs.writeFileSync(f, s);
-          ' "$bau"
-          grep -q 'diag-models.txt' "$bau" || { echo '::error::the diagnostic was not added'; exit 1; }
-          # Windows ARM64 isolation test: byte_array_util.cpp is compiled without optimisation (clang's optimize pragma,
-          # after its includes). If the trap goes away, the optimiser is the cause in this file.
+          # Windows ARM64 only: the allocator and file-read changes for the native engine, in
+          # scripts/patch-windows-arm64-engine.py. Other platforms build Bergamot as it is.
           if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Windows" ]; then
-            awk '{ l[NR] = $0 } END { last = 0; for (i = 1; i <= NR; i++) if (l[i] ~ /^#include/) last = i;
-              for (i = 1; i <= NR; i++) { print l[i]; if (i == last) { print "#if defined(_WIN32) && defined(_M_ARM64)"; print "#pragma clang optimize off"; print "#endif" } } }' "$bau" > "$bau.tmp"
-            { cat "$bau.tmp"; printf '\n#if defined(_WIN32) && defined(_M_ARM64)\n#pragma clang optimize on\n#endif\n'; } > "$bau"
-            rm -f "$bau.tmp"
-            grep -q 'pragma clang optimize off' "$bau" || { echo '::error::the optimize pragma was not added'; exit 1; }
+            python3 scripts/patch-windows-arm64-engine.py "$src/inference"
           fi
           git init -q "$src"
           git -C "$src" -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty \
@@ -362,89 +330,6 @@ jobs:
           fi
           echo "lib=$lib" >> "$GITHUB_OUTPUT"
           echo "checker=$checker" >> "$GITHUB_OUTPUT"
-
-      # Windows ARM64 only, for diagnosis. The program runs with no arguments and with an empty folder: its exit code shows
-      # whether it crashes at startup or while it loads the pack. Then the pack is downloaded into a kept folder (the
-      # smoke test's own download, with the same float32 model) and the program runs on it under the Windows debugger
-      # (cdb), if the image has one. The results are notice annotations, because the job log cannot be downloaded.
-      - name: Probe the program start (Windows arm64 only)
-        if: runner.os == 'Windows' && runner.arch == 'ARM64' && steps.find.outcome == 'success'
-        shell: bash
-        env:
-          ATLAS_FP32_MODEL_URL: ${{ matrix.fp32_url || '' }}
-        run: |
-          # A diagnostic: it never fails the job, so the smoke test below still runs. (-e is off for this step.)
-          set +e
-          exe="${{ steps.find.outputs.path }}"
-          mkdir -p "$RUNNER_TEMP/empty-pack"
-          probe() {
-            local label="$1"; shift
-            out=$("$exe" "$@" 2>&1 < /dev/null)
-            code=$?
-            echo "probe $label: exit $code"
-            echo "$out" | tail -n 8
-          }
-          probe "no-arguments"
-          probe "empty-folder" "$RUNNER_TEMP/empty-pack"
-
-          # The pack, kept in a folder (the smoke test's download; its own failure later is expected here).
-          ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack" node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/pack-download.log" 2>&1 || true
-          ls -la "$RUNNER_TEMP/pack" 2>/dev/null || echo "no pack folder"
-          cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | grep -i arm64 | head -n 1 || true)
-          if [ -z "$cdb" ]; then cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | head -n 1 || true); fi
-          echo "debugger: ${cdb:-not found}"
-          if [ -n "$cdb" ] && [ -f "$RUNNER_TEMP/pack/model.enfr.npz" ]; then
-            # -g: the start is not a breakpoint. The first exception stops the program, and kv prints the stack.
-            "$cdb" -g -y "$(cygpath -w "$(dirname "$exe")" 2>/dev/null || dirname "$exe")" -c ".lines -e; kv 40; r; q" "$exe" "$RUNNER_TEMP/pack" > "$RUNNER_TEMP/cdb.log" 2>&1 < /dev/null || true
-            stack=$(grep -E 'atlas_engine!|\.cpp|\.hpp|\.h ?\(|\.h$|ntdll!|KERNEL32' "$RUNNER_TEMP/cdb.log" | head -n 18 | cut -c1-200 | sed 's/%/%25/g; s/\r//g' | awk 'BEGIN{ORS="%0A"}{print}') || true
-            echo "$stack" | sed 's/%0A/\n/g' | head -n 40
-            echo "::notice title=engine crash stack (cdb)::${stack:-no stack lines found}"
-            regs=$(grep -E '^(x[0-9]+|pc|sp|lr|fp|cpsr)[ =]' "$RUNNER_TEMP/cdb.log" | tr -d '\r' | head -n 12 | cut -c1-200 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}') || true
-            echo "::notice title=engine crash registers::${regs:-none}"
-          fi
-
-      # The same engine on the int8 pack (no float32 override). If it reaches ready, the crash is in the float32 (.npz) path.
-      - name: Run the int8 pack (Windows arm64 only)
-        if: runner.os == 'Windows' && runner.arch == 'ARM64' && steps.find.outcome == 'success'
-        shell: bash
-        env:
-          ATLAS_FP32_MODEL_URL: ""
-        run: |
-          set +e
-          exe="${{ steps.find.outputs.path }}"
-          node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/int8-smoke.log" 2>&1
-          code=$?
-          echo "int8 smoke exit $code"
-          echo "::notice title=engine diag models::$(cat diag-models.txt 2>/dev/null | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' | cut -c1-2000)"
-          tail -n 12 "$RUNNER_TEMP/int8-smoke.log" | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' > "$RUNNER_TEMP/int8-tail.txt"
-          echo "::notice title=engine int8 pack exit $code::$(cat "$RUNNER_TEMP/int8-tail.txt" | cut -c1-3000)"
-          # Page heap (gflags /full): an overflow is caught at the write, not where the memory is freed. Then cdb shows
-          # the write. Page heap is turned off again at the end of this step.
-          gflags=$(find "/c/Program Files (x86)/Windows Kits" -iname gflags.exe 2>/dev/null | grep -i arm64 | head -n 1 || true)
-          cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | grep -i arm64 | head -n 1 || true)
-          name=$(basename "$exe")
-          if [ -n "$gflags" ] && [ -n "$cdb" ]; then
-            MSYS_NO_PATHCONV=1 "$gflags" /p /enable "$name" /full > "$RUNNER_TEMP/gflags.log" 2>&1
-            echo "::notice title=engine page heap::enable exit $? ($(tr -d '\r' < "$RUNNER_TEMP/gflags.log" | head -n 3 | tr '\n' ' ' | sed 's/%/%25/g' | cut -c1-300))"
-            ATLAS_FP32_MODEL_URL="" ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack-int8" node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/pageheap-smoke.log" 2>&1
-            echo "::notice title=engine page heap smoke::exit $? $(tail -n 2 "$RUNNER_TEMP/pageheap-smoke.log" | tr -d '\r' | sed 's/%/%25/g' | tr '\n' ' ' | cut -c1-300)"
-            if [ -f "$RUNNER_TEMP/pack-int8/model.enfr.intgemm.alphas.bin" ]; then
-              "$cdb" -g -y "$(cygpath -w "$(dirname "$exe")")" -c ".lines -e; kv 40; r; u @\$ip-0x30 L14; q" "$exe" "$RUNNER_TEMP/pack-int8" > "$RUNNER_TEMP/cdb-pageheap.log" 2>&1 < /dev/null || true
-              # The frames in full (the inlined string copy with its source line), then the instructions around the trap.
-              pfull=$(grep -E 'inlined in|Inline Function.*_Construct|_Construct' "$RUNNER_TEMP/cdb-pageheap.log" | head -n 3 | tr -d '\r' | cut -c1-420 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}') || true
-              echo "::notice title=engine trap frames::${pfull:-none}"
-              pdis=$(grep -E '^[ 0-9a-fA-F`]+[ ]+[0-9a-fA-F]{8}[ ]|^atlas_engine' "$RUNNER_TEMP/cdb-pageheap.log" | tr -d '\r' | head -n 16 | cut -c1-150 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}') || true
-              echo "::notice title=engine trap code::${pdis:-none}"
-              pstack=$(grep -E 'atlas_engine!|\.cpp|\.hpp|\.h ?\(|\.h$|ntdll!|KERNEL32|Access violation|ExceptionAddress|c0000005|c000001d' "$RUNNER_TEMP/cdb-pageheap.log" | head -n 16 | cut -c1-200 | sed 's/%/%25/g; s/\r//g' | awk 'BEGIN{ORS="%0A"}{print}') || true
-              echo "::notice title=engine page heap stack::${pstack:-none}"
-              pregs=$(grep -E '^(x[0-9]+|pc|sp|lr|fp|cpsr)[ =]|^ *(x[0-9]+|pc|sp)=' "$RUNNER_TEMP/cdb-pageheap.log" | tr -d '\r' | head -n 8 | cut -c1-200 | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}') || true
-              echo "::notice title=engine page heap registers::${pregs:-none}"
-            fi
-            MSYS_NO_PATHCONV=1 "$gflags" /p /disable "$name" > /dev/null 2>&1 || true
-          else
-            echo "::notice title=engine page heap::gflags or cdb not found"
-          fi
-          exit 0
 
       - name: Translate English to French with the real language pack
         id: smoke
