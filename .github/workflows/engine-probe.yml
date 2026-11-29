@@ -32,30 +32,30 @@ jobs:
             checker: atlas-engine-check.exe
             fp32_url: "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/student/final.model.npz.best-chrf.npz"
           - os: windows-11-arm
-            variant: od
+            variant: nogl-msvclink
             build_type: Release
             binary: atlas-engine.exe
-            asset: probe-od-windows-arm64.exe
+            asset: probe-nogl-msvclink-windows-arm64.exe
             library: atlas_engine.dll
-            library_asset: probe-od-lib-windows-arm64.dll
+            library_asset: probe-nogl-msvclink-lib-windows-arm64.dll
             checker: atlas-engine-check.exe
             fp32_url: "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/student/final.model.npz.best-chrf.npz"
           - os: windows-11-arm
-            variant: nogl-od
+            variant: noflax
             build_type: Release
             binary: atlas-engine.exe
-            asset: probe-nogl-od-windows-arm64.exe
+            asset: probe-noflax-windows-arm64.exe
             library: atlas_engine.dll
-            library_asset: probe-nogl-od-lib-windows-arm64.dll
+            library_asset: probe-noflax-lib-windows-arm64.dll
             checker: atlas-engine-check.exe
             fp32_url: "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/student/final.model.npz.best-chrf.npz"
           - os: windows-11-arm
-            variant: debug
-            build_type: Debug
+            variant: nogl-noflax
+            build_type: Release
             binary: atlas-engine.exe
-            asset: probe-debug-windows-arm64.exe
+            asset: probe-nogl-noflax-windows-arm64.exe
             library: atlas_engine.dll
-            library_asset: probe-debug-lib-windows-arm64.dll
+            library_asset: probe-nogl-noflax-lib-windows-arm64.dll
             checker: atlas-engine-check.exe
             fp32_url: "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-fr/retrain_hr_NLIxDbE1TBGyOTI-zwZagw/student/final.model.npz.best-chrf.npz"
     # The PCRE2 copy that SentencePiece downloads is configured during the Build step, not the Configure step, so the
@@ -258,15 +258,28 @@ jobs:
       - name: Probe variant
         run: |
           set -e
-          for m in tools/atlas-engine/translations-source/inference/CMakeLists.txt tools/atlas-engine/translations-source/inference/marian-fork/CMakeLists.txt; do
+          echo "::notice title=variant::${{ matrix.variant }}"
+          base=tools/atlas-engine/translations-source/inference
+          for m in $base/CMakeLists.txt $base/marian-fork/CMakeLists.txt; do
             case "${{ matrix.variant }}" in
-              nogl) sed -i '/CMAKE_CXX_FLAGS_RELEASE /s# /GL##' "$m" ;;
-              od) sed -i '/CMAKE_CXX_FLAGS_RELEASE /s#/O2#/Od#' "$m" ;;
-              nogl-od) sed -i '/CMAKE_CXX_FLAGS_RELEASE /s# /GL##; /CMAKE_CXX_FLAGS_RELEASE /s#/O2#/Od#' "$m" ;;
-              debug) ;;
+              nogl*) sed -i '/CMAKE_CXX_FLAGS_RELEASE /s# /GL##' "$m" ;;
+            esac
+            case "${{ matrix.variant }}" in
+              *noflax) sed -i 's#add_compile_options(/clang:-flax-vector-conversions=all)#\# flax removed for the probe#' "$m" ;;
             esac
           done
-          grep -h "CMAKE_CXX_FLAGS_RELEASE " tools/atlas-engine/translations-source/inference/CMakeLists.txt tools/atlas-engine/translations-source/inference/marian-fork/CMakeLists.txt | cut -c1-200 | sed 's/^/variant ${{ matrix.variant }}: /'
+          args=""
+          case "${{ matrix.variant }}" in
+            *msvclink)
+              link="$(cygpath -u "$VCToolsInstallDir")bin/HostARM64/ARM64/link.exe"
+              test -f "$link" || { echo "::error::link.exe not found at $link"; exit 1; }
+              args="-DCMAKE_LINKER=$(cygpath -dm "$link")"
+              ;;
+          esac
+          echo "PROBE_ARGS=$args" >> "$GITHUB_ENV"
+          echo "::notice title=probe args::$args"
+          grep -h "CMAKE_CXX_FLAGS_RELEASE " $base/CMakeLists.txt $base/marian-fork/CMakeLists.txt | cut -c1-160 | sed 's/^/flags: /'
+          grep -c "flax-vector-conversions=all" $base/marian-fork/CMakeLists.txt | sed 's/^/flax lines: /'
 
       - name: Configure
         id: configure
@@ -291,7 +304,7 @@ jobs:
             # The engine is still built as a native ARM64 program.
             compilers=(-G Ninja -DCMAKE_C_COMPILER="$choco_clang" -DCMAKE_CXX_COMPILER="$choco_clang" -DCMAKE_C_COMPILER_TARGET=aarch64-pc-windows-msvc -DCMAKE_CXX_COMPILER_TARGET=aarch64-pc-windows-msvc)
           fi
-          cmake -S tools/atlas-engine -B build/engine -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} "${compilers[@]}" 2>&1 | tee "$RUNNER_TEMP/configure.log"
+          cmake -S tools/atlas-engine -B build/engine -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} "${compilers[@]}" $PROBE_ARGS 2>&1 | tee "$RUNNER_TEMP/configure.log"
 
       # When configure fails, its log tail is written as error annotations (the job log cannot be downloaded from the sandbox).
       - name: Annotate the configure failure
