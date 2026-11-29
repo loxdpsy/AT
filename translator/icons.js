@@ -31,12 +31,23 @@
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + "</svg>";
   }
 
+  // Puts the icon into an element without innerHTML: the markup is parsed as SVG and the node is appended.
+  function setIcon(el, name) {
+    el.replaceChildren();
+    const markup = svg(name);
+    if (!markup) return;
+    const doc = new DOMParser().parseFromString(markup, "image/svg+xml");
+    const node = doc.documentElement;
+    if (!node || node.nodeName === "parsererror" || doc.getElementsByTagName("parsererror").length) return;
+    el.appendChild(el.ownerDocument.importNode(node, true));
+  }
+
   function fill(root) {
     (root || document).querySelectorAll("[data-icon]").forEach(el => {
-      el.innerHTML = svg(el.getAttribute("data-icon"));
+      setIcon(el, el.getAttribute("data-icon"));
     });
   }
 
-  global.TwpIcons = { svg, fill };
+  global.TwpIcons = { svg, setIcon, fill };
   if (typeof document !== "undefined") fill();
 })(typeof self !== "undefined" ? self : window);

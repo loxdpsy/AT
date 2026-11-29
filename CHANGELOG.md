@@ -2,6 +2,15 @@
 
 ## 0.0.2.7
 
+- Engine benchmark published on the site: English to French, 41 timed sentences, measured on five runners by the Engine
+  workflow (run 46306715425, commit 508c174, 2026-11-29). The numbers are in docs/assets/engine-benchmark.json.
+- Firefox: the bundled pdf.js no longer contains the `Function` constructor. Its feature test always reports no eval, and the
+  unused compiler path for PostScript functions is removed. The PDF translator uses the interpreter path, as it did in
+  extension pages, where eval was already blocked. The Firefox linter no longer reports DANGEROUS_EVAL.
+- Firefox linter: no errors and no warnings for the GitHub build (self-hosted) or the store build (listed). The translator
+  icons are attached without innerHTML, and the PDF reader no longer has a fallback worker import. The real worker is used.
+- GitHub Pages site: redesigned with a flat layout, real screenshots only, a PDF file picker that checks the type and size
+  on the page (nothing is uploaded), developer-option checkboxes with a live preview, and an OS selector for the downloads.
 - Translator developer options, under the panels. "Keep placeholders" (on by default) keeps `{name}`, `{{count}}`, `${x}`,
   `%s`, `%1$s`, `%(name)s`, HTML tags and `code` exactly as written. A piece whose placeholder does not come back stays in
   its source language, and the translator says so. "Line by line" translates each non-blank line on its own and keeps the
