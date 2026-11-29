@@ -135,6 +135,12 @@ jobs:
             const load = "      modelMemories[i] = loadFileToMemory(model, 256);\n";
             if (!s.includes(load)) { console.error("load anchor not found"); process.exit(1); }
             s = s.replace(load, "      diagLog(\"in-bin-branch\", i, model.size());\n" + load);
+            const lfA = "AlignedMemory loadFileToMemory(const std::string& path, size_t alignment) {\n";
+            if (!s.includes(lfA)) { console.error("loadFile anchor not found"); process.exit(1); }
+            s = s.replace(lfA, lfA + "#if defined(_WIN32) && defined(_M_ARM64)\n  FILE* wf = std::fopen(path.c_str(), \"rb\");\n  ABORT_IF(!wf, \"Failed opening file stream: {}\", path);\n  std::fseek(wf, 0, SEEK_END);\n  const size_t wsize = static_cast<size_t>(std::ftell(wf));\n  std::rewind(wf);\n  AlignedMemory wmem(wsize, alignment);\n  const size_t wread = std::fread(reinterpret_cast<char*>(wmem.begin()), 1, wsize, wf);\n  std::fclose(wf);\n  ABORT_IF(wread != wsize, \"Error reading file {}\", path);\n  return wmem;\n#else\n");
+            const lfB = "  ABORT_IF(alignedMemory.size() != fileSize, \"Error reading file {}\", path);\n  return alignedMemory;\n}\n";
+            if (!s.includes(lfB)) { console.error("loadFile end anchor not found"); process.exit(1); }
+            s = s.replace(lfB, "  ABORT_IF(alignedMemory.size() != fileSize, \"Error reading file {}\", path);\n  return alignedMemory;\n#endif\n}\n");
             fs.writeFileSync(f, s);
           ' "$bau"
           grep -q 'diag-models.txt' "$bau" || { echo '::error::the diagnostic was not added'; exit 1; }
