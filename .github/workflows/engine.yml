@@ -103,6 +103,13 @@ jobs:
             | tar xz -C "$tmp"
           mv "$tmp"/translations-*/inference "$src/inference"
           rm -rf "$tmp"
+          # marian's any_type identifies each type by the address of an empty function (type<T>::id). The linker folds
+          # identical functions (ICF), so different types can share one address, and a value is then read as another type.
+          # On Windows ARM64 that gave a garbage std::string in the model list (the trap in getModelMemoryFromConfig). A static
+          # variable per type has its own address, and the linker does not fold it.
+          anyt="$src/inference/marian-fork/src/3rd_party/any_type.h"
+          sed -i 's|    return reinterpret_cast<id>(&type<T>::id);|    static char tag = 0;\n    return reinterpret_cast<id>(\&tag);|' "$anyt"
+          grep -q 'static char tag = 0;' "$anyt" || { echo '::error::any_type was not patched'; exit 1; }
           git init -q "$src"
           git -C "$src" -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty \
             -m "mozilla/translations eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d (inference/ from the source tarball)"
@@ -334,13 +341,10 @@ jobs:
         shell: bash
         env:
           ATLAS_FP32_MODEL_URL: ""
-          ATLAS_CONFIG_DUMP: config-dump.txt
         run: |
           set +e
           exe="${{ steps.find.outputs.path }}"
-          rm -f config-dump.txt
           node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/int8-smoke.log" 2>&1
-          echo "::notice title=engine config dump::$(cat config-dump.txt 2>/dev/null | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' | cut -c1-3000)"
           code=$?
           echo "int8 smoke exit $code"
           tail -n 12 "$RUNNER_TEMP/int8-smoke.log" | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' > "$RUNNER_TEMP/int8-tail.txt"
