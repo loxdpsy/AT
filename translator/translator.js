@@ -151,7 +151,7 @@
       meta.className = "muted small";
       const arrow = document.createElement("span");
       arrow.className = "metaArrow";
-      arrow.innerHTML = TwpIcons.svg("forward");
+      TwpIcons.setIcon(arrow, "forward");
       meta.append(langName(entry.source), " ", arrow, " ", langName(entry.target));
       open.append(source, translation, meta);
       open.addEventListener("click", () => showEntry(entry));
@@ -159,7 +159,7 @@
       const star = document.createElement("button");
       star.type = "button";
       star.className = "iconButton";
-      star.innerHTML = TwpIcons.svg(entry.saved ? "starFilled" : "star");
+      TwpIcons.setIcon(star, entry.saved ? "starFilled" : "star");
       star.title = entry.saved ? t("btnRemoveSaved", "Remove from saved") : t("btnSaveItem", "Save");
       star.setAttribute("aria-label", star.title);
       star.addEventListener("click", () => {
@@ -172,7 +172,7 @@
       const remove = document.createElement("button");
       remove.type = "button";
       remove.className = "iconButton";
-      remove.innerHTML = TwpIcons.svg("close");
+      TwpIcons.setIcon(remove, "close");
       remove.title = t("btnDelete", "Delete");
       remove.setAttribute("aria-label", remove.title);
       remove.addEventListener("click", () => {

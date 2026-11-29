@@ -5,6 +5,8 @@
 - Firefox: the bundled pdf.js no longer contains the `Function` constructor. Its feature test always reports no eval, and the
   unused compiler path for PostScript functions is removed. The PDF translator uses the interpreter path, as it did in
   extension pages, where eval was already blocked. The Firefox linter no longer reports DANGEROUS_EVAL.
+- Firefox linter: no errors and no warnings for the GitHub build (self-hosted) or the store build (listed). The translator
+  icons are attached without innerHTML, and the PDF reader no longer has a fallback worker import. The real worker is used.
 - GitHub Pages site: redesigned with a flat layout, real screenshots only, a PDF file picker that checks the type and size
   on the page (nothing is uploaded), developer-option checkboxes with a live preview, and an OS selector for the downloads.
 - Translator developer options, under the panels. "Keep placeholders" (on by default) keeps `{name}`, `{{count}}`, `${x}`,
