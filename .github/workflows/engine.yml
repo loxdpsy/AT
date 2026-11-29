@@ -108,8 +108,14 @@ jobs:
           # On Windows ARM64 that gave a garbage std::string in the model list (the trap in getModelMemoryFromConfig). A static
           # variable per type has its own address, and the linker does not fold it.
           anyt="$src/inference/marian-fork/src/3rd_party/any_type.h"
-          sed -i 's|    return reinterpret_cast<id>(&type<T>::id);|    static char tag = 0;\n    return reinterpret_cast<id>(\&tag);|' "$anyt"
+          sed -i 's|    return reinterpret_cast<id>(&type<T>::id);|    static char tag = 0; return reinterpret_cast<id>(\&tag);|' "$anyt"
           grep -q 'static char tag = 0;' "$anyt" || { echo '::error::any_type was not patched'; exit 1; }
+          # marian's FastOpt (a perfect-hash lookup of the options, built on any_type) sits between the options and every
+          # reader. FASTOPT 0 is marian's own switch back to the plain YAML lookup, which the Linux and x64 builds use in
+          # practice. Every platform gets it, so all builds run the same code.
+          opts="$src/inference/marian-fork/src/common/options.h"
+          sed -i 's|^#define FASTOPT 1 |#define FASTOPT 0 |' "$opts"
+          grep -q '^#define FASTOPT 0 ' "$opts" || { echo '::error::FASTOPT was not switched off'; exit 1; }
           git init -q "$src"
           git -C "$src" -c user.name=ci -c user.email=ci@localhost commit -q --allow-empty \
             -m "mozilla/translations eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d (inference/ from the source tarball)"
