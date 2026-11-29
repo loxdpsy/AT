@@ -9,6 +9,7 @@ import { buildRelease, describe } from "../../scripts/release-downloads.mjs";
 const dir = mkdtempSync(path.join(tmpdir(), "release-downloads-"));
 const files = {
   "atlas-updater-windows-setup.exe": "setup",
+  "atlas-updater-windows-arm64-setup.exe": "setup",
   "atlas-updater-windows.exe": "portable",
   "atlas-updater-macos.dmg": "dmg",
   "atlas-updater-macos-intel.dmg": "intel",
@@ -35,8 +36,9 @@ try {
   assert.equal(readFileSync(path.join(dir, "SHA256SUMS.txt"), "utf8"), sums, "the file is written");
 
   // The table has the OS rows, the platforms not built yet, and the Android line.
-  assert.match(markdown, /\| Windows \| \[Setup \(installer\), x64\]\(https:\/\/github\.com\/owner\/repo\/releases\/download\/v9\.9\.9\/atlas-updater-windows-setup\.exe\)/);
-  assert.match(markdown, /Windows ARM64 \(Snapdragon and other ARM PCs\) is not built yet\./);
+  assert.match(markdown, /\| Windows \| .*\[Setup \(installer\), x64\]\(https:\/\/github\.com\/owner\/repo\/releases\/download\/v9\.9\.9\/atlas-updater-windows-setup\.exe\)/);
+  assert.match(markdown, /\[Setup \(installer\), ARM64\]\(https:\/\/github\.com\/owner\/repo\/releases\/download\/v9\.9\.9\/atlas-updater-windows-arm64-setup\.exe\)/);
+  assert.doesNotMatch(markdown, /Windows ARM64 .* is not built yet/);
   assert.doesNotMatch(markdown, /Intel Macs are not built yet/);
   assert.match(markdown, /\[DMG, Intel\]\(https:\/\/github\.com\/owner\/repo\/releases\/download\/v9\.9\.9\/atlas-updater-macos-intel\.dmg\)/);
   assert.match(markdown, /\| macOS \|/);

@@ -1,13 +1,13 @@
 # Changelog
 
 ## Unreleased
-- Windows ARM64: the helper and the offline engine are built as native programs (the engine with clang-cl), not the x64 builds run under emulation. The release does not package a Windows ARM64 installer yet.
+- Windows ARM64: the helper and the offline engine are built as native programs (the engine with clang-cl), not the x64 builds run under emulation. The release packages a Windows ARM64 setup file and a portable program.
 - The language pack list has a filter (all, installed, not installed), a sort order, and a table or cards view. Windows ARM64 is back in the helper's CI build (the OCR runtime moved to tract 0.23).
 - The Atlas Helper window has a new look: a dark theme that reads well, a top bar of tabs, rounded cards, buttons and
   badges, numbered steps, and an install window that shows the speed and the time left while a download runs.
 - Release notes: a download table by operating system, with every file's SHA-256 and size, and a `SHA256SUMS.txt`
   file for checking downloads. Android has no package (the helper is a desktop program; Firefox for Android installs the
-  store version). Intel Macs have their own disk image. Windows ARM64, Linux ARM64 and the .deb and .rpm packages are
+  store version). Intel Macs have their own disk image. Linux ARM64 and the .deb and .rpm packages are
   not built yet.
   Each file has a short description of who it is for.
 - The extension's Settings note about the offline service ("Needs the Atlas Helper and a language pack") is translated

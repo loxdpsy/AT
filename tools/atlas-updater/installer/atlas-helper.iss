@@ -30,9 +30,18 @@ DisableProgramGroupPage=yes
 DisableDirPage=no
 UsePreviousAppDir=yes
 PrivilegesRequired=lowest
+#ifdef ArmSetup
+ArchitecturesAllowed=arm64
+ArchitecturesInstallIn64BitMode=arm64
+#else
 ArchitecturesInstallIn64BitMode=x64compatible
+#endif
 OutputDir=..\dist
+#ifdef ArmSetup
+OutputBaseFilename=atlas-updater-windows-arm64-setup
+#else
 OutputBaseFilename=atlas-updater-windows-setup
+#endif
 SetupIconFile=..\assets\atlas-helper.ico
 UninstallDisplayIcon={app}\atlas-updater.exe
 UninstallDisplayName=Atlas Helper

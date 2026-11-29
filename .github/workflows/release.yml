@@ -259,6 +259,14 @@ jobs:
           - os: windows-latest
             asset: atlas-updater-windows.exe
             engine: windows
+            arch: x64
+            setup: atlas-updater-windows-setup
+          # Windows ARM64: built natively on the ARM runner, with the ARM64 engine from engine.yml.
+          - os: windows-11-arm
+            asset: atlas-updater-windows-arm64.exe
+            engine: windows-arm64
+            arch: arm64
+            setup: atlas-updater-windows-arm64-setup
     defaults:
       run:
         shell: bash
@@ -280,6 +288,11 @@ jobs:
         run: node scripts/build-helper.mjs --out "$RUNNER_TEMP/helper"
 
       # Linux and macOS: the package carries the offline engine and its library, so the helper finds them beside itself.
+      - name: Name the Windows ARM64 helper for the release (Windows ARM64 only)
+        if: runner.os == 'Windows' && matrix.arch == 'arm64'
+        shell: bash
+        run: cp "$RUNNER_TEMP/helper/atlas-updater-windows.exe" "$RUNNER_TEMP/helper/${{ matrix.asset }}"
+
       - name: Download the offline engine (Linux and macOS packages)
         if: runner.os != 'Windows'
         uses: actions/download-artifact@v4
@@ -397,29 +410,36 @@ jobs:
           path: ${{ runner.temp }}/engine
 
       # The Windows installer (Inno Setup, for the current user only). Same script and checks as updater.yml.
+      # The x64 and the ARM64 installers use their own engine files and their own setup name.
       - name: Windows installer (Inno Setup, for the current user only)
         if: runner.os == 'Windows'
         shell: pwsh
         working-directory: tools/atlas-updater
+        env:
+          ARCH: ${{ matrix.arch }}
+          SETUP: ${{ matrix.setup }}
         run: |
           choco install innosetup --no-progress -y | Out-Null
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { throw "Inno Setup was not installed" }
           $line = Select-String -Path Cargo.toml -Pattern '^version = "([0-9.]+)\+([0-9]+)"' | Select-Object -First 1
           $version = "$($line.Matches[0].Groups[1].Value).$($line.Matches[0].Groups[2].Value)"
-          $engineExe = Join-Path $env:RUNNER_TEMP "engine\atlas-engine-windows.exe"
-          $engineLib = Join-Path $env:RUNNER_TEMP "engine\atlas-engine-lib-windows.dll"
+          $suffix = if ($env:ARCH -eq "arm64") { "-arm64" } else { "" }
+          $engineExe = Join-Path $env:RUNNER_TEMP "engine\atlas-engine-windows$suffix.exe"
+          $engineLib = Join-Path $env:RUNNER_TEMP "engine\atlas-engine-lib-windows$suffix.dll"
           if (-not (Test-Path $engineExe) -or -not (Test-Path $engineLib)) { throw "the offline engine files are missing from the build" }
-          & $iscc "/DMyAppVersion=$version" "/DEngineExe=$engineExe" "/DEngineLib=$engineLib" installer\atlas-helper.iss
+          $defines = @("/DMyAppVersion=$version", "/DEngineExe=$engineExe", "/DEngineLib=$engineLib")
+          if ($env:ARCH -eq "arm64") { $defines += "/DArmSetup=1" }
+          & $iscc @defines installer\atlas-helper.iss
           if ($LASTEXITCODE -ne 0) { throw "the installer did not build" }
-          Copy-Item "dist\atlas-updater-windows-setup.exe" "$env:RUNNER_TEMP\helper\atlas-updater-windows-setup.exe"
+          Copy-Item "dist\$($env:SETUP).exe" "$env:RUNNER_TEMP\helper\$($env:SETUP).exe"
 
       - name: Keep the installer for the publish job
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
-          name: atlas-updater-windows-setup
-          path: ${{ runner.temp }}/helper/atlas-updater-windows-setup.exe
+          name: ${{ matrix.setup }}
+          path: ${{ runner.temp }}/helper/${{ matrix.setup }}.exe
           if-no-files-found: error
 
   publish:

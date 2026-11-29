@@ -9,7 +9,6 @@ import { pathToFileURL } from "url";
 
 // Platforms the release does not build yet. They are named in the table, so nobody looks for them in vain.
 export const NOT_BUILT_YET = {
-  Windows: "Windows ARM64 (Snapdragon and other ARM PCs) is not built yet. The offline engine has no ARM64 version yet.",
   Linux: "Linux ARM64 (Raspberry Pi 5 and ARM servers) is not built yet, and so are the .deb and .rpm packages.",
 };
 
@@ -20,6 +19,10 @@ const GROUP_ORDER = ["Windows", "macOS", "Linux", "Browser extension", "Other fi
 const RULES = [
   [/^atlas-updater-windows-setup\.exe$/, "Windows", "Setup (installer), x64",
     "For 64-bit Intel and AMD Windows PCs. It installs for your user account and includes the offline engine."],
+  [/^atlas-updater-windows-arm64-setup\.exe$/, "Windows", "Setup (installer), ARM64",
+    "For ARM64 Windows PCs, such as Snapdragon laptops. It installs for your user account and includes the offline engine."],
+  [/^atlas-updater-windows-arm64\.exe$/, "Windows", "Portable, ARM64",
+    "A single ARM64 program with no installer and no offline engine. Use the setup file unless you need a portable copy."],
   [/^atlas-updater-windows\.exe$/, "Windows", "Portable, x64",
     "A single program with no installer and no offline engine. Use the setup file unless you need a portable copy."],
   [/^atlas-updater-macos\.dmg$/, "macOS", "DMG, Apple Silicon",
