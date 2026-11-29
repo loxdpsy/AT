@@ -2,6 +2,8 @@
 
 ## 0.0.2.7
 
+- Engine benchmark published on the site: English to French, 41 timed sentences, measured on five runners by the Engine
+  workflow (run 46306715425, commit 508c174, 2026-11-29). The numbers are in docs/assets/engine-benchmark.json.
 - Firefox: the bundled pdf.js no longer contains the `Function` constructor. Its feature test always reports no eval, and the
   unused compiler path for PostScript functions is removed. The PDF translator uses the interpreter path, as it did in
   extension pages, where eval was already blocked. The Firefox linter no longer reports DANGEROUS_EVAL.
