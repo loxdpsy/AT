@@ -2,6 +2,8 @@
 
 ## 0.0.2.7
 
+- Tests: the bundled pdf.js is checked in npm test for the Function constructor, eval and string timers, so the
+  DANGEROUS_EVAL warning from AMO's linter fails the build before a package is made (tests/unit/pdfjsNoEval.test.mjs).
 - Engine benchmark published on the site: English to French, 41 timed sentences, measured on five runners by the Engine
   workflow (run 46306715425, commit 508c174, 2026-11-29). The numbers are in docs/assets/engine-benchmark.json.
 - Firefox: the bundled pdf.js no longer contains the `Function` constructor. Its feature test always reports no eval, and the
