@@ -125,13 +125,16 @@ jobs:
             const anchor = "  auto models = options->get<std::vector<std::string>>(\"models\");\n";
             if (!s.includes(anchor)) { console.error("anchor not found"); process.exit(1); }
             const helper = "  auto diagLog = [&](const char* tag, size_t a, size_t b) { FILE* d = std::fopen(\"diag-models.txt\", \"a\"); if (d) { std::fprintf(d, \"%s a=%zu b=%zu\\n\", tag, a, b); std::fclose(d); } };\n  { FILE* d = std::fopen(\"diag-models.txt\", \"w\"); if (d) { std::fprintf(d, \"sizeof(std::string)=%zu n=%zu\\n\", sizeof(std::string), models.size()); std::fclose(d); } }\n";
-            s = "#include <cstdio>\n" + s.replace(anchor, anchor + helper);
+            s = "#include <cstdio>\n#include <cstring>\n" + s.replace(anchor, anchor + helper);
             const loop = "    const auto model = models[i];\n";
             if (!s.includes(loop)) { console.error("loop anchor not found"); process.exit(1); }
             s = s.replace(loop, "    diagLog(\"loop-start i\", i, models[i].size());\n" + loop + "    diagLog(\"after-copy i\", i, model.size());\n");
             const isb = "    if (marian::io::isBin(model)) {\n";
             if (!s.includes(isb)) { console.error("isBin anchor not found"); process.exit(1); }
-            s = s.replace(isb, "    diagLog(\"before-isBin\", i, model.size());\n" + isb);
+            s = s.replace(isb, "    diagLog(\"before-isBin\", i, model.size());\n#if defined(_WIN32) && defined(_M_ARM64)\n    if (model.size() >= 4 && std::memcmp(model.data() + model.size() - 4, \".bin\", 4) == 0) {\n#else\n    if (marian::io::isBin(model)) {\n#endif\n");
+            const load = "      modelMemories[i] = loadFileToMemory(model, 256);\n";
+            if (!s.includes(load)) { console.error("load anchor not found"); process.exit(1); }
+            s = s.replace(load, "      diagLog(\"in-bin-branch\", i, model.size());\n" + load);
             fs.writeFileSync(f, s);
           ' "$bau"
           grep -q 'diag-models.txt' "$bau" || { echo '::error::the diagnostic was not added'; exit 1; }
