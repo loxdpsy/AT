@@ -128,7 +128,7 @@ jobs:
             s = "#include <cstdio>\n#include <cstring>\n" + s.replace(anchor, anchor + helper);
             const loop = "    const auto model = models[i];\n";
             if (!s.includes(loop)) { console.error("loop anchor not found"); process.exit(1); }
-            s = s.replace(loop, "    diagLog(\"loop-start i\", i, models[i].size());\n" + loop + "    diagLog(\"after-copy i\", i, model.size());\n");
+            s = s.replace(loop, "    diagLog(\"loop-start i\", i, models[i].size());\n#if defined(_WIN32) && defined(_M_ARM64)\n    const std::string& model = models[i];\n#else\n" + loop + "#endif\n" + "    diagLog(\"after-copy i\", i, model.size());\n");
             const isb = "    if (marian::io::isBin(model)) {\n";
             if (!s.includes(isb)) { console.error("isBin anchor not found"); process.exit(1); }
             s = s.replace(isb, "    diagLog(\"before-isBin\", i, model.size());\n#if defined(_WIN32) && defined(_M_ARM64)\n    if (model.size() >= 4 && std::memcmp(model.data() + model.size() - 4, \".bin\", 4) == 0) {\n#else\n    if (marian::io::isBin(model)) {\n#endif\n");
