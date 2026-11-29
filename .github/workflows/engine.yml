@@ -280,7 +280,10 @@ jobs:
             choco_clang="C:/Program Files/LLVM/bin/clang-cl.exe"
             echo "::notice title=clang-cl on PATH::$(command -v clang-cl) $(clang-cl --version | head -n 1)"
             echo "::notice title=clang-cl pinned::$choco_clang $("$choco_clang" --version | head -n 1)"
-            compilers=(-G Ninja -DCMAKE_C_COMPILER="$choco_clang" -DCMAKE_CXX_COMPILER="$choco_clang")
+            # The Chocolatey LLVM is an x64 build. On this ARM64 runner it runs under emulation and defaults to an x86_64 target,
+            # so the objects and the ARM64 MSVC libraries disagree (LNK: machine type arm64 conflicts with x64). The target
+            # is set explicitly: the engine is still built as a native ARM64 program.
+            compilers=(-G Ninja -DCMAKE_C_COMPILER="$choco_clang" -DCMAKE_CXX_COMPILER="$choco_clang" -DCMAKE_C_FLAGS=--target=aarch64-pc-windows-msvc -DCMAKE_CXX_FLAGS=--target=aarch64-pc-windows-msvc)
           fi
           cmake -S tools/atlas-engine -B build/engine -DCMAKE_BUILD_TYPE=Release "${compilers[@]}" 2>&1 | tee "$RUNNER_TEMP/configure.log"
 
