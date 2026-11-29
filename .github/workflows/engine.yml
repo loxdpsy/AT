@@ -273,7 +273,13 @@ jobs:
           # Windows ARM64: Ninja with clang-cl (MSVC's compiler cannot take ruy's inline assembly).
           if [ "$RUNNER_ARCH" = "ARM64" ] && [ "$RUNNER_OS" = "Windows" ]; then
             ninja --version
-            compilers=(-G Ninja -DCMAKE_C_COMPILER=clang-cl -DCMAKE_CXX_COMPILER=clang-cl)
+            # The Visual Studio developer shell puts its own clang-cl first on PATH. This step pins the Chocolatey LLVM
+            # clang-cl instead and records both versions as notices, so the compiler in use is visible even when the job
+            # log cannot be downloaded from the sandbox.
+            choco_clang="C:/Program Files/LLVM/bin/clang-cl.exe"
+            echo "::notice title=clang-cl on PATH::$(command -v clang-cl) $(clang-cl --version | head -n 1)"
+            echo "::notice title=clang-cl pinned::$choco_clang $("$choco_clang" --version | head -n 1)"
+            compilers=(-G Ninja -DCMAKE_C_COMPILER="$choco_clang" -DCMAKE_CXX_COMPILER="$choco_clang")
           fi
           cmake -S tools/atlas-engine -B build/engine -DCMAKE_BUILD_TYPE=Release "${compilers[@]}"
 
