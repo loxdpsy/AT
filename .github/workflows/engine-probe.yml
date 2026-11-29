@@ -6,6 +6,9 @@
 name: Engine probe
 
 on:
+  push:
+    paths:
+      - ".github/workflows/engine-probe.yml"
   workflow_dispatch:
 
 permissions:
