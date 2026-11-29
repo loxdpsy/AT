@@ -392,7 +392,7 @@ jobs:
           probe "empty-folder" "$RUNNER_TEMP/empty-pack"
 
           # The pack, kept in a folder (the smoke test's download; its own failure later is expected here).
-          ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack" node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/pack-download.log" 2>&1 || true
+          ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack" timeout 300 node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/pack-download.log" 2>&1 || true
           ls -la "$RUNNER_TEMP/pack" 2>/dev/null || echo "no pack folder"
           cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | grep -i arm64 | head -n 1 || true)
           if [ -z "$cdb" ]; then cdb=$(find "/c/Program Files (x86)/Windows Kits" -iname cdb.exe 2>/dev/null | head -n 1 || true); fi
@@ -416,7 +416,7 @@ jobs:
         run: |
           set +e
           exe="${{ steps.find.outputs.path }}"
-          node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/int8-smoke.log" 2>&1
+          timeout 300 node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/int8-smoke.log" 2>&1
           code=$?
           echo "int8 smoke exit $code"
           echo "::notice title=engine diag models::$(cat diag-models.txt 2>/dev/null | tr -d '\r' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"}{print}' | cut -c1-2000)"
@@ -430,7 +430,7 @@ jobs:
           if [ -n "$gflags" ] && [ -n "$cdb" ]; then
             MSYS_NO_PATHCONV=1 "$gflags" /p /enable "$name" /full > "$RUNNER_TEMP/gflags.log" 2>&1
             echo "::notice title=engine page heap::enable exit $? ($(tr -d '\r' < "$RUNNER_TEMP/gflags.log" | head -n 3 | tr '\n' ' ' | sed 's/%/%25/g' | cut -c1-300))"
-            ATLAS_FP32_MODEL_URL="" ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack-int8" node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/pageheap-smoke.log" 2>&1
+            ATLAS_FP32_MODEL_URL="" ATLAS_SMOKE_DIR="$RUNNER_TEMP/pack-int8" timeout 300 node scripts/engine-smoke.mjs "$exe" > "$RUNNER_TEMP/pageheap-smoke.log" 2>&1
             echo "::notice title=engine page heap smoke::exit $? $(tail -n 2 "$RUNNER_TEMP/pageheap-smoke.log" | tr -d '\r' | sed 's/%/%25/g' | tr '\n' ' ' | cut -c1-300)"
             if [ -f "$RUNNER_TEMP/pack-int8/model.enfr.intgemm.alphas.bin" ]; then
               "$cdb" -g -y "$(cygpath -w "$(dirname "$exe")")" -c ".lines -e; kv 40; r; u @\$ip-0x30 L14; q" "$exe" "$RUNNER_TEMP/pack-int8" > "$RUNNER_TEMP/cdb-pageheap.log" 2>&1 < /dev/null || true
@@ -455,7 +455,7 @@ jobs:
         # The output is kept for the job summary. The step still fails when the test fails (bash runs with pipefail).
         env:
           ATLAS_FP32_MODEL_URL: ${{ matrix.fp32_url || '' }}
-        run: node scripts/engine-smoke.mjs "${{ steps.find.outputs.path }}" "${{ steps.find.outputs.checker }}" 2>&1 | tee "$RUNNER_TEMP/engine-smoke.log"
+        run: timeout 300 node scripts/engine-smoke.mjs "${{ steps.find.outputs.path }}" "${{ steps.find.outputs.checker }}" 2>&1 | tee "$RUNNER_TEMP/engine-smoke.log"
 
       # When the test fails, the last lines of its log are also written as error annotations. Annotations can be read
       # without signing in to the run page, so the cause shows even when the job log cannot be downloaded.
