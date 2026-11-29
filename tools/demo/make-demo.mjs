@@ -86,6 +86,7 @@ const stub = `(() => {
 const WIDTH = 1200;
 const HEIGHT = 720;
 const frames = [];
+const posterUi = path.join(os.tmpdir(), `atlas-poster-ui-${process.pid}.png`);
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "atlas-demo-"));
 
 const browser = await puppeteer.launch({
@@ -104,18 +105,17 @@ async function titleCard(text, sub, seconds, name) {
   const page = await browser.newPage();
   await page.setViewport({ width: WIDTH, height: HEIGHT });
   await page.setContent(`<!doctype html><html><head><style>
-    html,body{margin:0;height:100%;background:radial-gradient(circle at 30% 20%,#2a4a8a 0%,#171a21 70%);color:#f1f3f6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
+    html,body{margin:0;height:100%;background:#f5f7fb;color:#1d2230;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;}
     .wrap{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;box-sizing:border-box}
-    h1{font-size:76px;margin:0 0 16px;letter-spacing:-1px}
-    p{font-size:28px;color:#c9d3e3;margin:0;max-width:880px;line-height:1.35}
-    .tag{display:inline-block;margin-top:34px;padding:10px 20px;border-radius:24px;background:#263552;color:#8ab4f8;font-size:20px;font-weight:600}
+    h1{font-size:68px;margin:0 0 18px;letter-spacing:-1.4px;font-weight:750}
+    p{font-size:28px;color:#5d6676;margin:0;max-width:880px;line-height:1.4}
   </style></head><body><div class="wrap"><h1>${text}</h1><p>${sub}</p></div></body></html>`);
   await shot(page, name, seconds);
   await page.close();
 }
 
 // Scene 1: the title.
-await titleCard("Atlas Translation", "Translate text, web pages and PDF files on your own computer.", 3, "title");
+await titleCard("Atlas Translation", "Translate text, web pages and PDFs in your browser.", 3, "title");
 
 // Scene 2: the Google-style translator, typing a French sentence.
 {
@@ -129,6 +129,13 @@ await titleCard("Atlas Translation", "Translate text, web pages and PDF files on
   await page.type("#input", "Bonjour, comment ça va aujourd'hui ?", { delay: 35 });
   await new Promise(r => setTimeout(r, 900));
   await shot(page, "translate", 4);
+  // The poster uses this state at 2x, so the screenshot stays sharp when it is scaled down.
+  await page.setViewport({ width: WIDTH, height: HEIGHT, deviceScaleFactor: 2 });
+  await page.addStyleTag({ content: "*{caret-color:transparent !important}" });
+  await new Promise(r => setTimeout(r, 300));
+  await page.screenshot({ path: posterUi });
+  await page.setViewport({ width: WIDTH, height: HEIGHT, deviceScaleFactor: 1 });
+  await new Promise(r => setTimeout(r, 300));
 
   // Scene 3: the language list.
   await page.click("#targetMore");
@@ -152,7 +159,7 @@ await titleCard("Atlas Translation", "Translate text, web pages and PDF files on
 }
 
 // Scene 6: the closing card.
-await titleCard("Private by default", "Free, open source. Offline translation runs through the Atlas Helper on your computer.", 3.5, "end");
+await titleCard("Online by default", "Offline translation runs on your computer with the Atlas Helper. Open source, MPL-2.0.", 3.5, "end");
 
 await browser.close();
 server.close();
@@ -166,5 +173,20 @@ execFileSync(ffmpeg, [
   "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", list,
   "-vf", `fps=25,format=yuv420p`, "-c:v", "libx264", "-preset", "slow", "-crf", "26", "-movflags", "+faststart", out,
 ], { stdio: "inherit" });
-fs.copyFileSync(frames[1].file, path.join(root, "docs/assets/atlas-demo-poster.png"));
+// The poster: the template with the 2x translator screenshot and the icon embedded.
+{
+  const dataUrl = (file, mime) => `data:${mime};base64,${fs.readFileSync(file).toString("base64")}`;
+  const template = fs.readFileSync(path.join(here, "poster.html"), "utf8");
+  const html = template
+    .replace("__ICON__", dataUrl(path.join(root, "docs/icon-128.png"), "image/png"))
+    .replace("__UI__", dataUrl(posterUi, "image/png"));
+  const browser2 = await puppeteer.launch({ executablePath: chromePath, headless: true,
+    args: ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"] });
+  const page = await browser2.newPage();
+  await page.setViewport({ width: 1600, height: 900, deviceScaleFactor: 2 });
+  await page.setContent(html, { waitUntil: "load" });
+  await page.evaluate(() => Promise.all([...document.images].map(img => img.complete ? null : new Promise(r => { img.onload = img.onerror = r; }))));
+  await page.screenshot({ path: path.join(root, "docs/assets/atlas-demo-poster.png") });
+  await browser2.close();
+}
 console.log(`wrote ${path.relative(root, out)} (${fs.statSync(out).size} bytes), ${frames.length} scenes`);

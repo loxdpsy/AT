@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  /* Poster for the GitHub Pages site. It is rendered by tools/demo/make-demo.mjs at 2x.
+     The screenshot on the right is the real translator page, unedited. */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1600px; height: 900px; overflow: hidden; }
+  body {
+    background: #f5f7fb; color: #1d2230;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    display: grid; grid-template-columns: 1fr 912px; align-items: center;
+    padding: 0 88px 0 88px; column-gap: 56px;
+  }
+  .copy { display: flex; flex-direction: column; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 700; }
+  .brand img { width: 36px; height: 36px; border-radius: 9px; }
+  h1 {
+    margin: 56px 0 22px; font-size: 56px; line-height: 1.06; letter-spacing: -1.4px; font-weight: 750;
+  }
+  .lead { margin: 0; font-size: 24px; line-height: 1.45; color: #5d6676; }
+  ul { list-style: none; margin: 48px 0 0; padding: 0; border-top: 1px solid #dde3ee; }
+  li { padding: 16px 0; border-bottom: 1px solid #dde3ee; font-size: 19px; color: #1d2230; }
+  .shot {
+    border: 1px solid #dde3ee; border-radius: 14px; overflow: hidden; background: #ffffff;
+    box-shadow: 0 24px 60px -24px rgba(20, 30, 50, 0.35);
+  }
+  .shot img { display: block; width: 100%; height: auto; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <div class="brand"><img src="__ICON__" alt="">Atlas Translation</div>
+    <h1>Translate text, web pages and PDFs in your browser.</h1>
+    <p class="lead">Online services by default. Offline translation runs on your computer with the Atlas Helper.</p>
+    <ul>
+      <li>Open source, MPL-2.0</li>
+      <li>Saved in History on this computer</li>
+      <li>Offline downloads are checked with SHA-256</li>
+    </ul>
+  </div>
+  <div class="shot"><img src="__UI__" alt="The Atlas Translation translator page"></div>
+</body>
+</html>
